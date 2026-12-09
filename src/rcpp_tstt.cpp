@@ -1,0 +1,95 @@
+#include <Rcpp.h>
+#include <cstdlib>
+#include <string>
+#include <vector>
+#include "tstt.h"
+
+static void tstt_model_finalizer(tstt_model *m) {
+    if (m != NULL) {
+        tstt_free(m);
+    }
+}
+typedef Rcpp::XPtr<tstt_model, Rcpp::PreserveStorage, tstt_model_finalizer, true> tstt_model_ptr;
+
+static tstt_model *tstt_get_model(SEXP model) {
+    tstt_model_ptr ptr(model);
+    tstt_model *m = ptr.get();
+    if (m == NULL) {
+        Rcpp::stop("The tstt model is no longer loaded, reload it with tstt()");
+    }
+    return m;
+}
+
+static Rcpp::List tstt_run(tstt_model *m, const std::vector<float> &audio,
+                           std::string language, std::string mode,
+                           bool chunk, double chunk_seconds, int threads) {
+    int n_samples = (int)audio.size();
+    if (audio.size() > (size_t)TSTT_MAX_SAMPLES) {
+        Rcpp::stop("Audio is too long, at most 1 hour of audio is allowed");
+    }
+    tstt_set_threads(m, threads);
+    if (tstt_set_language(m, language.c_str()) != 0) {
+        Rcpp::stop("Unsupported language: " + language);
+    }
+    if (tstt_set_mode(m, mode.c_str()) != 0) {
+        Rcpp::stop("Unsupported mode: " + mode);
+    }
+    // generous upper bound on the transcript size: 160 bytes per second of audio
+    std::vector<char> out((size_t)n_samples / 100 + 4096, 0);
+    int r;
+    if (chunk) {
+        r = tstt_transcribe_chunked(m, audio.data(), n_samples, (float)chunk_seconds, out.data(), out.size());
+    } else {
+        r = tstt_transcribe(m, audio.data(), n_samples, out.data(), out.size());
+    }
+    if (r < 0) {
+        Rcpp::stop("Transcription failed");
+    }
+    Rcpp::CharacterVector text(1);
+    text[0] = Rcpp::String(out.data(), CE_UTF8);
+    return Rcpp::List::create(
+        Rcpp::Named("text") = text,
+        Rcpp::Named("n_samples") = n_samples,
+        Rcpp::Named("duration") = (double)n_samples / 16000.0);
+}
+
+// [[Rcpp::export]]
+SEXP tstt_load_model(std::string path, int flags = 0, int threads = 1) {
+    tstt_model *m = tstt_load_ex(path.c_str(), flags);
+    if (m == NULL) {
+        Rcpp::stop("Failed to load tstt model from " + path);
+    }
+    tstt_set_threads(m, threads);
+    tstt_model_ptr ptr(m, true);
+    return ptr;
+}
+
+// [[Rcpp::export]]
+std::string tstt_model_info(SEXP model) {
+    const char *info = tstt_info(tstt_get_model(model));
+    return info == NULL ? std::string() : std::string(info);
+}
+
+// [[Rcpp::export]]
+Rcpp::List tstt_transcribe_file(SEXP model, std::string path,
+                                std::string language = "auto", std::string mode = "verbatim",
+                                bool chunk = false, double chunk_seconds = 0, int threads = 1) {
+    tstt_model *m = tstt_get_model(model);
+    float *samples = NULL;
+    int n_samples = 0;
+    if (tstt_read_wav(path.c_str(), &samples, &n_samples) != 0) {
+        Rcpp::stop("Failed to read " + path + ", it should be a 16 kHz PCM16 or float32 WAV file");
+    }
+    std::vector<float> audio(samples, samples + n_samples);
+    free(samples);
+    return tstt_run(m, audio, language, mode, chunk, chunk_seconds, threads);
+}
+
+// [[Rcpp::export]]
+Rcpp::List tstt_transcribe_samples(SEXP model, Rcpp::NumericVector x,
+                                   std::string language = "auto", std::string mode = "verbatim",
+                                   bool chunk = false, double chunk_seconds = 0, int threads = 1) {
+    tstt_model *m = tstt_get_model(model);
+    std::vector<float> audio(x.begin(), x.end());
+    return tstt_run(m, audio, language, mode, chunk, chunk_seconds, threads);
+}
