@@ -4,6 +4,8 @@
 
 This repository contains an R package which is an Rcpp wrapper around the tstt library.
 
+![](tools/logo-audio-tstt-x100.png)
+
 - :microphone: Transcribe 16 kHz WAV files or numeric audio vectors, fully offline
 - :globe_with_meridians: English models from NVIDIA NeMo (Conformer-CTC and FastConformer TDT/CTC), plus the multilingual **Cohere Transcribe 2** model (14 languages)
 - :zap: Fast on a normal CPU: tstt checks your CPU when it loads and uses its fastest instructions (AVX2, AVX-VNNI, NEON, ARMv8.2 dotprod/fp16)
