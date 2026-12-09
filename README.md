@@ -1,12 +1,19 @@
 # audio.tstt
 
-This repository contains an R package which is an Rcpp wrapper around the [tstt](https://github.com/spelabs-ai/tstt) library.
+**Offline speech-to-text in R**, using [tstt](https://github.com/spelabs-ai/tstt).
 
-- tstt is a dependency-free C99 offline speech-to-text engine
-- It runs NVIDIA NeMo Conformer-CTC and FastConformer hybrid TDT/CTC models (English) as well as Cohere Transcribe 2 (14 languages)
-- The SIMD kernels (AVX2, AVX-VNNI, NEON, ARMv8.2 dotprod/fp16) are selected at runtime based on your CPU
+This repository contains an R package which is an Rcpp wrapper around the tstt library.
 
-### Installation
+<img src="tools/logo-audio-tstt-x100.png" align="left" alt="audio.tstt logo" style="margin-right: 15px"/>
+
+- :microphone: Transcribe 16 kHz WAV files or numeric audio vectors, fully offline
+- :globe_with_meridians: English models from NVIDIA NeMo (Conformer-CTC and FastConformer TDT/CTC), plus the multilingual **Cohere Transcribe 2** model (14 languages)
+- :zap: Fast on a normal CPU: tstt checks your CPU when it loads and uses its fastest instructions (AVX2, AVX-VNNI, NEON, ARMv8.2 dotprod/fp16)
+- :package: No system dependencies: tstt is plain C99 and is compiled with the package
+
+<br clear="left"/>
+
+## Installation
 
 For the *development* version of this package:
 
@@ -14,12 +21,17 @@ For the *development* version of this package:
 remotes::install_github("bnosac/audio.tstt")
 ```
 
-### Example
+## Models
 
-**Load the model** either by providing the full path to the model or by specifying the name of a pretrained model which will be downloaded
+Give `tstt` the name of a pretrained model and the model is downloaded (int8 `.tstt` files from the [tstt releases](https://github.com/spelabs-ai/tstt/releases)).
 
-- The following models are available: tiny (English, 14MB), accurate (English, 117MB), cohere_nano (multilingual, 446MB)
-- Models are int8 quantised files in `.tstt` format, downloaded from the [tstt releases](https://github.com/spelabs-ai/tstt/releases)
+| Name          | Language                  | Based on                                                                                         | Parameters | Size   | License    |
+|---------------|---------------------------|--------------------------------------------------------------------------------------------------|-----------:|-------:|------------|
+| `tiny`        | English                   | [nvidia/stt_en_conformer_ctc_small](https://huggingface.co/nvidia/stt_en_conformer_ctc_small)    | 13M        | 14 MB  | CC-BY-4.0  |
+| `accurate`    | English                   | [nvidia/parakeet-tdt_ctc-110m](https://huggingface.co/nvidia/parakeet-tdt_ctc-110m)              | 114M       | 117 MB | CC-BY-4.0  |
+| `cohere_nano` | Multilingual (14 languages) | [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 456M | 446 MB | Apache-2.0 |
+
+The English models return lowercase text without punctuation. The Cohere model returns punctuated text.
 
 ```r
 library(audio.tstt)
@@ -27,28 +39,102 @@ model <- tstt("tiny")
 model <- tstt("accurate", threads = 4)
 model <- tstt("cohere_nano", threads = 4)
 
-path  <- tstt_download_model("tiny")
+## or download the model first and give its path
+path  <- tstt_download_model("tiny", model_dir = getwd())
 model <- tstt(path)
 ```
 
-**Transcribe** a 16 kHz WAV file
+## Example
+
+Transcribe 5 minutes of English audio with the multilingual Cohere model
 
 ```r
+library(audio.tstt)
+download.file("https://github.com/jwijffels/example/raw/main/example.wav", "example.wav", mode = "wb")
+model <- tstt("cohere_nano")
+trans <- predict(model, newdata = "example.wav", language = "en")
+trans
+```
+
+```
+tstt transcription of 300.2 seconds of audio (took 37.74 seconds)
+Look at the picture. See the skull, the part of bone removed, the Master Race Frankenstein radio controls, the Brain
+Thoughts Broadcasting Radio, the Eyesight Television, the Frankenstein Earphone Radio, the Threshold Brainwash Radio,
+the latest new skull reforming to contain all Frankenstein controls, even in thin skulls of white pedigree males.
+Visible Frankenstein controls, the synthetic nerve radio directional antenna loop. Make copies for yourself. There is
+no escape from this worst gangster police state using all of the deadly gangster Frankenstein controls. In 1965, CIA
+gangster police. Beat me bloody, drag me in chains from Kennedy, New York Airport. Since then, I hide in forced,
+jobless poverty, isolated, alone, in this low, deadly nigger town old house. The brazen, deadly gangster police and
+nigger puppet underlings spray me with poison nerve gas from automobile exhausts and even lawnmowers. Deadly assaults,
+even in my yard, with knives, even bricks and stones, even deadly touch tavern or electric shock flashlights, even
+remote, electronically controlled, around corners projection of deadly touch tarantulas fighters, or even bloody murder
+accidents to shut me up forever with a sneak, undetectable extermination, even with trained parroting puppet assassins.
+In maximum security, insanity prison for writing these unforgivable truths until my undetectable extermination. I,
+Francis E. Deck, Esquire, 29 Maple Avenue, Hempstead, New York, I stand alone against your mad, deadly, worldwide
+conspiratorial gangster computer god communism with wall to wall, deadly gangster protection. Lifelong sworn
+conspirators murder, incorporated organized crime. The police and judges, the deadly sneak parroting puppet gangsters
+using all the gangster deadly Frankenstein controls. These hangman rope sneak deadly gangsters, the judges and the
+police trick, trap, rob, wreck, butcher, and murder the people that keep them terrorized in gangster Frankenstein
+earphone radio slavery for the communist gangster government. And con artist, parroting puppet, gangster, playboy, scum
+on top. The secret work of all police in order to maintain a communist closed society. The same worldwide mad, deadly
+communist gangster computer god that controls you as a terrorized gangster Frankenstein earphone radio slave. Parroting
+puppet, you are a terrorized member of the master race worldwide. Four billion eyesight television camera guinea pig
+communist gangster computer god master race. You're living thinking mad deadly worldwide communist gangster computer
+god secret overall plan worldwide living death Frankenstein slavery to explore and control the entire universe with the
+endless stairway to the stars, namely the man made inside out planets with nucleonic powered speeds much faster than
+the speed of light. Look up and see the gangster computer god concocted new fake starry sky, the worldwide completely
+controlled deadly degenerative climate and atmosphere through the new world round translucent exotic gaseous envelope,
+which the worldwide communist gangster computer god manipulates through countless exactly positioned satellites, the
+new fake. Phony stars in the synthetic sky for ages before Frankenstein controls. Apoidic niggers interbredable with
+apes had no alphabet, not even numerals. Slavery conspiracy over 300 years ago. Ideally, tiny brained apoidic nigger
+gangster government eyesight TV gangster spy cameras, computer god New World Order degeneration. With gifted with all
+gangster Frankenstein controls, nigger deadly gangster parroting puppets or nigger brain programmed robots, deadly ape
+Frankenstein machines, degenerative disease to eternal Frankenstein slavery. Overall plan through one world communism,
+top secret code word, meaning worldwide absolutely helpless and hopeless, simple language, mongrel, mulatto, a poetic
+niggers. Worldwide systematic instant plastic surgery, butchery, murder, fake aging, so all people are dead or useless
+by age 70. Done at night to you as a Frankenstein slave, parroting puppet gangster slave. Now even you know I am a
+menace to your worldwide mad, deadly, communist gangster computer god. Therefore, I must go to extermination. Before I
+am exterminated by this gangster, computer god, content controlled, worst mongrel, organized crime, murder
+incorporated, gangster communist government, I hand you the secrets to save the entire human race and the entire...
+```
+
+The result is a list. `trans$text` holds the transcript; `trans$duration` and `trans$timing` say how long the audio is and how long transcribing it took.
+
+A short sample file comes with the package
+
+```r
+model <- tstt("tiny")
 audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
 trans <- predict(model, newdata = audio)
 trans
-trans$text
-
-## Multilingual model: set the language or let it detect the language
-model <- tstt("cohere_nano", threads = 4)
-trans <- predict(model, newdata = audio, language = "en", mode = "clean", threads = 4)
-
-## Long audio: split at pauses in chunks
-trans <- predict(model, newdata = audio, chunk = TRUE, threads = 4)
 ```
 
-The audio needs to be a 16 kHz WAV file (PCM16 or float32, mono or stereo) or a numeric vector of 16 kHz mono samples in [-1, 1]. 
-If you have audio in another format, use R package [av](https://cran.r-project.org/package=av) to convert it.
+```
+tstt transcription of 11.0 seconds of audio (took 0.12 seconds)
+and so my fellow americans ask not what your country can do for you ask what you can do for your country
+```
+
+## More options
+
+```r
+## Multilingual model: give the language as a 2-letter ISO code, or 'auto' to detect it
+## mode = 'clean' leaves out fillers and repetitions, mode = 'verbatim' keeps them
+trans <- predict(model, newdata = "example.wav", language = "en", mode = "clean")
+
+## Use several threads (the transcript is the same for any number of threads)
+trans <- predict(model, newdata = "example.wav", threads = 4)
+
+## Long audio: split it at pauses into chunks which are transcribed in parallel
+trans <- predict(model, newdata = "example.wav", chunk = TRUE, threads = 4)
+
+## A numeric vector of 16 kHz mono samples in [-1, 1] also works
+trans <- predict(model, newdata = samples)
+```
+
+## Audio format
+
+The audio needs to be a 16 kHz WAV file (PCM16 or float32, mono or stereo) or a numeric vector of 16 kHz mono samples. 
+If your audio has another format, convert it with R package [av](https://cran.r-project.org/package=av).
 
 ```r
 library(av)
@@ -56,10 +142,14 @@ av_audio_convert("audio.mp3", output = "output.wav", format = "wav", sample_rate
 trans <- predict(model, newdata = "output.wav")
 ```
 
-### Licenses
+## Related R packages
+
+- [audio.whisper](https://github.com/bnosac/audio.whisper): speech-to-text with OpenAI's Whisper models (whisper.cpp), which can also translate to English and give timestamps for each segment
+
+## Licenses
 
 - The R package and the tstt code are MIT licensed, see LICENSE.note
-- The models have their own license: CC-BY-4.0 for the NVIDIA models (tiny, accurate), Apache-2.0 for the Cohere model
+- The models have their own license: CC-BY-4.0 for the NVIDIA models (`tiny`, `accurate`), Apache-2.0 for the Cohere model (`cohere_nano`)
 
 ## Support in text mining
 
