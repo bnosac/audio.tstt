@@ -54,7 +54,44 @@ trans
 
 ```
 tstt transcription of 300.2 seconds of audio (took 37.74 seconds)
-Look at the picture. See the skull, the part of bone removed, ...
+Look at the picture. See the skull, the part of bone removed, the Master Race Frankenstein radio controls, the Brain
+Thoughts Broadcasting Radio, the Eyesight Television, the Frankenstein Earphone Radio, the Threshold Brainwash Radio,
+the latest new skull reforming to contain all Frankenstein controls, even in thin skulls of white pedigree males.
+Visible Frankenstein controls, the synthetic nerve radio directional antenna loop. Make copies for yourself. There is
+no escape from this worst gangster police state using all of the deadly gangster Frankenstein controls. In 1965, CIA
+gangster police. Beat me bloody, drag me in chains from Kennedy, New York Airport. Since then, I hide in forced,
+jobless poverty, isolated, alone, in this low, deadly nigger town old house. The brazen, deadly gangster police and
+nigger puppet underlings spray me with poison nerve gas from automobile exhausts and even lawnmowers. Deadly assaults,
+even in my yard, with knives, even bricks and stones, even deadly touch tavern or electric shock flashlights, even
+remote, electronically controlled, around corners projection of deadly touch tarantulas fighters, or even bloody murder
+accidents to shut me up forever with a sneak, undetectable extermination, even with trained parroting puppet assassins.
+In maximum security, insanity prison for writing these unforgivable truths until my undetectable extermination. I,
+Francis E. Deck, Esquire, 29 Maple Avenue, Hempstead, New York, I stand alone against your mad, deadly, worldwide
+conspiratorial gangster computer god communism with wall to wall, deadly gangster protection. Lifelong sworn
+conspirators murder, incorporated organized crime. The police and judges, the deadly sneak parroting puppet gangsters
+using all the gangster deadly Frankenstein controls. These hangman rope sneak deadly gangsters, the judges and the
+police trick, trap, rob, wreck, butcher, and murder the people that keep them terrorized in gangster Frankenstein
+earphone radio slavery for the communist gangster government. And con artist, parroting puppet, gangster, playboy, scum
+on top. The secret work of all police in order to maintain a communist closed society. The same worldwide mad, deadly
+communist gangster computer god that controls you as a terrorized gangster Frankenstein earphone radio slave. Parroting
+puppet, you are a terrorized member of the master race worldwide. Four billion eyesight television camera guinea pig
+communist gangster computer god master race. You're living thinking mad deadly worldwide communist gangster computer
+god secret overall plan worldwide living death Frankenstein slavery to explore and control the entire universe with the
+endless stairway to the stars, namely the man made inside out planets with nucleonic powered speeds much faster than
+the speed of light. Look up and see the gangster computer god concocted new fake starry sky, the worldwide completely
+controlled deadly degenerative climate and atmosphere through the new world round translucent exotic gaseous envelope,
+which the worldwide communist gangster computer god manipulates through countless exactly positioned satellites, the
+new fake. Phony stars in the synthetic sky for ages before Frankenstein controls. Apoidic niggers interbredable with
+apes had no alphabet, not even numerals. Slavery conspiracy over 300 years ago. Ideally, tiny brained apoidic nigger
+gangster government eyesight TV gangster spy cameras, computer god New World Order degeneration. With gifted with all
+gangster Frankenstein controls, nigger deadly gangster parroting puppets or nigger brain programmed robots, deadly ape
+Frankenstein machines, degenerative disease to eternal Frankenstein slavery. Overall plan through one world communism,
+top secret code word, meaning worldwide absolutely helpless and hopeless, simple language, mongrel, mulatto, a poetic
+niggers. Worldwide systematic instant plastic surgery, butchery, murder, fake aging, so all people are dead or useless
+by age 70. Done at night to you as a Frankenstein slave, parroting puppet gangster slave. Now even you know I am a
+menace to your worldwide mad, deadly, communist gangster computer god. Therefore, I must go to extermination. Before I
+am exterminated by this gangster, computer god, content controlled, worst mongrel, organized crime, murder
+incorporated, gangster communist government, I hand you the secrets to save the entire human race and the entire...
 ```
 
 The result is a list. `trans$text` holds the transcript; `trans$duration` and `trans$timing` say how long the audio is and how long transcribing it took.
