@@ -142,6 +142,10 @@ av_audio_convert("audio.mp3", output = "output.wav", format = "wav", sample_rate
 trans <- predict(model, newdata = "output.wav")
 ```
 
+## Related R packages
+
+- [audio.whisper](https://github.com/bnosac/audio.whisper): speech-to-text with OpenAI's Whisper models (whisper.cpp), which can also translate to English and give timestamps for each segment
+
 ## Licenses
 
 - The R package and the tstt code are MIT licensed, see LICENSE.note
