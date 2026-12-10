@@ -6,25 +6,13 @@
 #define R_CRAN_COMPATIBILITY_DECLARATIONS_ONLY
 #include "r-cran-compatibility/r-cran-compatibility.h"
 
-/* Show the buffered tstt output on the R console, only call this from the main R thread */
+/* Show the buffered tstt output (why a tstt call failed) on the R console before giving an R error, only call this from the main R thread */
 static void tstt_log_flush() {
     std::string text = r_cran_compatibility_take();
     if (!text.empty()) {
         REprintf("%s", text.c_str());
         if (text[text.size() - 1] != '\n') REprintf("\n");
     }
-}
-
-/* Give an R error, with the buffered tstt output added to the error message */
-static void tstt_log_stop(const std::string &msg) {
-    std::string text = r_cran_compatibility_take();
-    while (!text.empty() && (text[text.size() - 1] == '\n' || text[text.size() - 1] == '\r')) {
-        text.erase(text.size() - 1);
-    }
-    if (text.empty()) {
-        Rcpp::stop(msg);
-    }
-    Rcpp::stop(msg + "\n" + text);
 }
 
 static void tstt_model_finalizer(tstt_model *m) {
@@ -60,16 +48,15 @@ static Rcpp::List tstt_run(tstt_model *m, const std::vector<float> &audio,
     // generous upper bound on the transcript size: 160 bytes per second of audio
     std::vector<char> out((size_t)n_samples / 100 + 4096, 0);
     int r;
-    tstt_log_flush();
     if (chunk) {
         r = tstt_transcribe_chunked(m, audio.data(), n_samples, (float)chunk_seconds, out.data(), out.size());
     } else {
         r = tstt_transcribe(m, audio.data(), n_samples, out.data(), out.size());
     }
     if (r < 0) {
-        tstt_log_stop("Transcription failed");
+        tstt_log_flush();
+        Rcpp::stop("Transcription failed");
     }
-    tstt_log_flush();
     Rcpp::CharacterVector text(1);
     text[0] = Rcpp::String(out.data(), CE_UTF8);
     return Rcpp::List::create(
@@ -80,12 +67,11 @@ static Rcpp::List tstt_run(tstt_model *m, const std::vector<float> &audio,
 
 // [[Rcpp::export]]
 SEXP tstt_load_model(std::string path, int flags = 0, int threads = 1) {
-    tstt_log_flush();
     tstt_model *m = tstt_load_ex(path.c_str(), flags);
     if (m == NULL) {
-        tstt_log_stop("Failed to load tstt model from " + path);
+        tstt_log_flush();
+        Rcpp::stop("Failed to load tstt model from " + path);
     }
-    tstt_log_flush();
     tstt_set_threads(m, threads);
     tstt_model_ptr ptr(m, true);
     return ptr;
@@ -104,9 +90,9 @@ Rcpp::List tstt_transcribe_file(SEXP model, std::string path,
     tstt_model *m = tstt_get_model(model);
     float *samples = NULL;
     int n_samples = 0;
-    tstt_log_flush();
     if (tstt_read_wav(path.c_str(), &samples, &n_samples) != 0) {
-        tstt_log_stop("Failed to read " + path + ", it should be a 16 kHz PCM16 or float32 WAV file");
+        tstt_log_flush();
+        Rcpp::stop("Failed to read " + path + ", it should be a 16 kHz PCM16 or float32 WAV file");
     }
     std::vector<float> audio(samples, samples + n_samples);
     free(samples);

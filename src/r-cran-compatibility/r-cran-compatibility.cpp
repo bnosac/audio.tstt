@@ -16,8 +16,7 @@
 /*
  * Output of tstt on stdout/stderr (see src/r-cran-compatibility/r-cran-compatibility.h)
  * is put in a buffer. r_cran_compatibility_take empties the buffer and returns its text,
- * src/rcpp_tstt.cpp shows it on the R console from the main R thread (tstt_log_flush)
- * or adds it to the R error message (tstt_log_stop).
+ * src/rcpp_tstt.cpp shows it on the R console from the main R thread (tstt_log_flush).
  * The functions below can be called from any thread, they do not call the R API.
  */
 static std::mutex r_cran_compatibility_mutex;
