@@ -3,6 +3,17 @@
 #include <string>
 #include <vector>
 #include "tstt.h"
+#define R_CRAN_COMPATIBILITY_DECLARATIONS_ONLY
+#include "r-cran-compatibility/r-cran-compatibility.h"
+
+/* Show the buffered tstt output (why a tstt call failed) on the R console before giving an R error, only call this from the main R thread */
+static void tstt_log_flush() {
+    std::string text = r_cran_compatibility_take();
+    if (!text.empty()) {
+        REprintf("%s", text.c_str());
+        if (text[text.size() - 1] != '\n') REprintf("\n");
+    }
+}
 
 static void tstt_model_finalizer(tstt_model *m) {
     if (m != NULL) {
@@ -43,6 +54,7 @@ static Rcpp::List tstt_run(tstt_model *m, const std::vector<float> &audio,
         r = tstt_transcribe(m, audio.data(), n_samples, out.data(), out.size());
     }
     if (r < 0) {
+        tstt_log_flush();
         Rcpp::stop("Transcription failed");
     }
     Rcpp::CharacterVector text(1);
@@ -57,6 +69,7 @@ static Rcpp::List tstt_run(tstt_model *m, const std::vector<float> &audio,
 SEXP tstt_load_model(std::string path, int flags = 0, int threads = 1) {
     tstt_model *m = tstt_load_ex(path.c_str(), flags);
     if (m == NULL) {
+        tstt_log_flush();
         Rcpp::stop("Failed to load tstt model from " + path);
     }
     tstt_set_threads(m, threads);
@@ -78,6 +91,7 @@ Rcpp::List tstt_transcribe_file(SEXP model, std::string path,
     float *samples = NULL;
     int n_samples = 0;
     if (tstt_read_wav(path.c_str(), &samples, &n_samples) != 0) {
+        tstt_log_flush();
         Rcpp::stop("Failed to read " + path + ", it should be a 16 kHz PCM16 or float32 WAV file");
     }
     std::vector<float> audio(samples, samples + n_samples);

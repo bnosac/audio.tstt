@@ -1,7 +1,7 @@
 Package: audio.tstt
 Type: Package
 Title: Transcribe Audio Files using the 'tstt' Speech-to-Text Engine
-Version: 0.1.1
+Version: 0.2
 Maintainer: Jan Wijffels <jwijffels@bnosac.be>
 Authors@R: c(
     person('Jan', 'Wijffels', role = c('aut', 'cre', 'cph'), email = 'jwijffels@bnosac.be', comment = "R wrapper"),
@@ -21,5 +21,4 @@ Imports:
 Suggests:
     tinytest
 LinkingTo: Rcpp
-SystemRequirements: GNU make
 RoxygenNote: 7.3.2
