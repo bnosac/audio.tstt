@@ -4,3 +4,8 @@
 ^dev$
 src/.*\.o$
 src/tstt/.*\.o$
+^src/Makevars$
+src/.*\.so$
+src/.*\.dll$
+^\.gitattributes$
+^[^/]*\.tstt$

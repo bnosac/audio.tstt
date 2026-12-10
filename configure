@@ -1,0 +1,93 @@
+#!/bin/sh
+###############################################################################################
+## audio.tstt: writes src/Makevars from src/Makevars.in
+##
+## tstt compiles its kernels once per instruction set and picks the best table at runtime
+## (src/tstt/dispatch.c), this mimics the upstream Makefile of https://github.com/spelabs-ai/tstt
+##  - x86_64: baseline + AVX2/FMA + AVX-VNNI kernels
+##  - arm64:  ARMv8.0 NEON + ARMv8.2 dotprod + ARMv8.2 dotprod/fp16 kernels
+##  - other architectures or a compiler which does not support these instruction sets:
+##    one kernel table compiled with the default flags of R
+## The instruction set specific flags are only used for the kernel files which are only
+## called at runtime on a CPU which supports these instructions.
+##
+## Environment variables which can be set before installing the package
+##  - TSTT_SIMD=0 : do not compile the instruction set specific kernels, only use the default flags of R
+###############################################################################################
+: ${R_HOME=`R RHOME`}
+if test -z "${R_HOME}"; then
+  echo "could not determine R_HOME"
+  exit 1
+fi
+CC=`"${R_HOME}/bin/R" CMD config CC`
+CFLAGS=`"${R_HOME}/bin/R" CMD config CFLAGS`
+CPPFLAGS=`"${R_HOME}/bin/R" CMD config CPPFLAGS`
+TSTT_ARCH=`uname -m`
+
+## Check if the C compiler of R compiles a test program with the given flags
+## $1: flags, $2: C code of the test program
+tstt_cc_supports () {
+  printf '%s\n' "$2" > conftest_tstt.c
+  if ${CC} ${CPPFLAGS} ${CFLAGS} $1 -std=c99 -c conftest_tstt.c -o conftest_tstt.o >/dev/null 2>&1; then
+    rm -f conftest_tstt.c conftest_tstt.o
+    return 0
+  fi
+  rm -f conftest_tstt.c conftest_tstt.o
+  return 1
+}
+
+X86_AVX2='#include <immintrin.h>
+__m256 f(__m256 a, __m256 b, __m256 c) { return _mm256_fmadd_ps(a, b, c); }
+__m256i g(__m256i a, __m256i b) { return _mm256_add_epi32(a, b); }'
+X86_VNNI='#include <immintrin.h>
+__m256i f(__m256i a, __m256i b, __m256i c) { return _mm256_dpbusd_avx_epi32(a, b, c); }'
+ARM_NEON='#include <arm_neon.h>
+int32x4_t f(int32x4_t a, int16x8_t b) { return vpadalq_s16(a, b); }'
+ARM_DOTPROD='#include <arm_neon.h>
+#if !defined(__ARM_FEATURE_DOTPROD)
+#error no dotprod
+#endif
+int32x4_t f(int32x4_t a, int8x16_t b, int8x16_t c) { return vdotq_s32(a, b, c); }'
+ARM_FP16='#include <arm_neon.h>
+#if !defined(__ARM_FEATURE_DOTPROD) || !defined(__ARM_FEATURE_FP16_VECTOR_ARITHMETIC)
+#error no dotprod/fp16
+#endif
+float16x8_t f(float16x8_t a, float16x8_t b, float16x8_t c) { return vfmaq_f16(a, b, c); }'
+
+TSTT_DISPATCH=""
+TSTT_KERNELS="tstt/kernels_default.o"
+TSTT_INFO="default flags of R"
+case "${TSTT_SIMD}" in
+  0|off|OFF|Off|false|FALSE|False|no|NO|No)
+    TSTT_INFO="default flags of R (TSTT_SIMD=${TSTT_SIMD})"
+    ;;
+  *)
+    case "${TSTT_ARCH}" in
+      x86_64|amd64|AMD64)
+        if tstt_cc_supports "-mavx2 -mfma" "${X86_AVX2}" && tstt_cc_supports "-mavx2 -mfma -mavxvnni" "${X86_VNNI}"; then
+          TSTT_DISPATCH="-DTSTT_DISPATCH_X86"
+          TSTT_KERNELS="tstt/kernels_base.o tstt/kernels_avx2.o tstt/kernels_vnni.o"
+          TSTT_INFO="x86_64 runtime dispatch: baseline, AVX2/FMA (-mavx2 -mfma), AVX-VNNI (-mavx2 -mfma -mavxvnni)"
+        fi
+        ;;
+      arm64|aarch64)
+        if tstt_cc_supports "-march=armv8-a" "${ARM_NEON}" && tstt_cc_supports "-march=armv8.2-a+dotprod" "${ARM_DOTPROD}" && tstt_cc_supports "-march=armv8.2-a+dotprod+fp16" "${ARM_FP16}"; then
+          TSTT_DISPATCH="-DTSTT_DISPATCH_ARM64"
+          TSTT_KERNELS="tstt/kernels_neon.o tstt/kernels_dotprod.o tstt/kernels_fp16.o"
+          TSTT_INFO="arm64 runtime dispatch: NEON (-march=armv8-a), dotprod (-march=armv8.2-a+dotprod), dotprod/fp16 (-march=armv8.2-a+dotprod+fp16)"
+        fi
+        ;;
+    esac
+    ;;
+esac
+
+echo "audio.tstt configuration"
+echo "  - architecture: ${TSTT_ARCH}"
+echo "  - C compiler: ${CC}"
+echo "  - tstt kernels: ${TSTT_INFO}"
+echo "  - kernel objects: ${TSTT_KERNELS}"
+
+sed -e "s|@TSTT_DISPATCH@|${TSTT_DISPATCH}|" \
+    -e "s|@TSTT_KERNELS@|${TSTT_KERNELS}|" \
+    src/Makevars.in > src/Makevars
+exit 0
