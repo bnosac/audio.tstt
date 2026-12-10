@@ -146,7 +146,7 @@ print.tstt_transcription <- function(x, ...){
 #' }
 #' Note that the models have their own license: CC-BY-4.0 for the NVIDIA models, Apache-2.0 for the Cohere model.
 #' @param x the name of the model
-#' @param model_dir a path where the model will be downloaded to. Defaults to the current working directory
+#' @param model_dir a path where the model will be downloaded to. Defaults to the environment variable \code{TRANSCRIBE_MODEL_DIR} if it is set, otherwise to the current working directory
 #' @param version the release of tstt from which to download the model. Defaults to 'v0.3.0'
 #' @param overwrite logical indicating to overwrite the file if the file was already downloaded. Defaults to \code{FALSE}.
 #' @param ... not used
@@ -173,7 +173,7 @@ print.tstt_transcription <- function(x, ...){
 #' ## Clean up
 #' file.remove(path$file_model)
 tstt_download_model <- function(x = c("tiny", "accurate", "cohere_nano"),
-                                model_dir = getwd(),
+                                model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
                                 version = "v0.3.0",
                                 overwrite = FALSE,
                                 ...){
