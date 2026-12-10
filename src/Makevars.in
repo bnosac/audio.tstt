@@ -29,20 +29,22 @@ all: clean
 clean:
 	rm -f $(SHLIB) $(OBJECTS)
 
+## The scalar helper nib4 of tstt/kernels.c is only used when compiled without SIMD, -Wno-unused-function
+## avoids the warning 'nib4' defined but not used when compiling tstt/kernels.c for AVX2/FMA or NEON
 ## x86-64 kernels
 tstt/kernels_base.o: tstt/kernels.c
 	@echo "tstt kernels: compiling tstt/kernels.c for baseline x86-64"
 	@$(TSTT_KCC) -DTSTT_KNAME=tstt_kernels_base -c tstt/kernels.c -o $@
 tstt/kernels_avx2.o: tstt/kernels.c
 	@echo "tstt kernels: compiling tstt/kernels.c for AVX2/FMA, only used on CPUs with AVX2/FMA"
-	@$(TSTT_KCC) -mavx2 -mfma -DTSTT_EMIT_X86_VNNI_TABLE -DTSTT_KNAME=tstt_kernels_avx2 -c tstt/kernels.c -o $@
+	@$(TSTT_KCC) -mavx2 -mfma -Wno-unused-function -DTSTT_EMIT_X86_VNNI_TABLE -DTSTT_KNAME=tstt_kernels_avx2 -c tstt/kernels.c -o $@
 tstt/kernels_vnni.o: tstt/kernels_x86_vnni.c
 	@echo "tstt kernels: compiling tstt/kernels_x86_vnni.c for AVX-VNNI, only used on CPUs with AVX-VNNI"
 	@$(TSTT_KCC) -mavx2 -mfma -mavxvnni -DTSTT_KNAME=tstt_kernels_vnni -c tstt/kernels_x86_vnni.c -o $@
 ## arm64 kernels
 tstt/kernels_neon.o: tstt/kernels.c
 	@echo "tstt kernels: compiling tstt/kernels.c for ARMv8.0 NEON"
-	@$(TSTT_KCC) -march=armv8-a -DTSTT_NO_DOTPROD -DTSTT_EMIT_ARM64_TABLES -DTSTT_KNAME=tstt_kernels_neon -c tstt/kernels.c -o $@
+	@$(TSTT_KCC) -march=armv8-a -Wno-unused-function -DTSTT_NO_DOTPROD -DTSTT_EMIT_ARM64_TABLES -DTSTT_KNAME=tstt_kernels_neon -c tstt/kernels.c -o $@
 tstt/kernels_dotprod.o: tstt/kernels_arm64_sdot.c
 	@echo "tstt kernels: compiling tstt/kernels_arm64_sdot.c for ARMv8.2 dotprod, only used on CPUs with dotprod"
 	@$(TSTT_KCC) -march=armv8.2-a+dotprod -DTSTT_KNAME=tstt_kernels_dotprod -c tstt/kernels_arm64_sdot.c -o $@
