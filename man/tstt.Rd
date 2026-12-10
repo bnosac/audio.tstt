@@ -24,15 +24,22 @@ Load a 'tstt' speech-to-text model.
 Models are files in the '.tstt' format, which can be downloaded with \code{\link{tstt_download_model}}.
 }
 \examples{
-\dontrun{
-model <- tstt("tiny")
-model <- tstt("accurate", threads = 4)
-model <- tstt("cohere_nano", threads = 4)
-
-path  <- tstt_download_model("tiny", model_dir = tempdir())
-model <- tstt(path)
+## Load a model by name, it is downloaded if it is not in model_dir yet
+model <- tstt("tiny", model_dir = tempdir())
 model
-}
+model$info
+
+## Load a model downloaded with tstt_download_model
+path  <- tstt_download_model("tiny", model_dir = tempdir())
+model <- tstt(path, threads = 1)
+model
+
+## Load a model from the path of the file
+model <- tstt(path$file_model)
+model
+
+## Clean up
+file.remove(path$file_model)
 }
 \seealso{
 \code{\link{predict.tstt}}, \code{\link{tstt_download_model}}

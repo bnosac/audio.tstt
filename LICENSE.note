@@ -29,6 +29,9 @@ SOFTWARE.
 
 - inst/samples/jfk.wav: taken from https://github.com/ggerganov/whisper.cpp, MIT License, Copyright (c) 2023-2024 The ggml authors
 
+- inst/samples/fleurs-nl.wav: utterance 8386569914985284136 of the Dutch (nl_nl) dev split of the FLEURS dataset
+  (https://huggingface.co/datasets/google/fleurs, Conneau et al. 2022, arXiv:2205.12446), CC-BY-4.0 License
+
 - Models which can be downloaded with tstt_download_model are not part of this package and have their own license:
   - tiny (nvidia/stt_en_conformer_ctc_small) and accurate (nvidia/parakeet-tdt_ctc-110m): CC-BY-4.0
   - cohere_nano (CohereLabs/cohere-transcribe-2.0-nano): Apache-2.0
