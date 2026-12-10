@@ -56,10 +56,6 @@ trans$text
 trans$duration
 trans$timing$duration
 
-## Transcribe using several threads
-trans <- predict(model, newdata = audio, threads = 2)
-trans
-
 ## Split the audio at pauses in chunks of at most 5 seconds
 trans <- predict(model, newdata = audio, chunk = TRUE, chunk_seconds = 5)
 trans
@@ -74,6 +70,13 @@ trans   <- predict(model, newdata = samples)
 trans
 
 ## Clean up
+file.remove(model$file)
+
+## Transcribe Dutch audio with the multilingual Cohere model (446MB)
+model <- tstt("cohere_nano", threads = 1, model_dir = tempdir())
+audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
+trans <- predict(model, newdata = audio, language = "nl", threads = 1)
+trans
 file.remove(model$file)
 }
 \seealso{

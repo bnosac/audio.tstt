@@ -31,7 +31,7 @@ model$info
 
 ## Load a model downloaded with tstt_download_model
 path  <- tstt_download_model("tiny", model_dir = tempdir())
-model <- tstt(path, threads = 2)
+model <- tstt(path, threads = 1)
 model
 
 ## Load a model from the path of the file
