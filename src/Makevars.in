@@ -10,7 +10,8 @@
 ## are only called at runtime if the CPU supports the instructions (see the output of configure).
 ##
 ## The C files of tstt are compiled with r-cran-compatibility.h force-included, this sends
-## the output of tstt on stdout/stderr to the R console (see src/rcpp_tstt.cpp)
+## the output of tstt on stdout/stderr to the R console
+## (see src/r-cran-compatibility/r-cran-compatibility.cpp and src/rcpp_tstt.cpp)
 ####################################################################################
 PKG_CPPFLAGS = -I./tstt -DTSTT_COHERE @TSTT_DISPATCH@
 PKG_CFLAGS = -pthread -include ./r-cran-compatibility/r-cran-compatibility.h
@@ -19,6 +20,7 @@ TSTT_KCC = $(CC) $(CPPFLAGS) -I./tstt $(CPICFLAGS) $(CFLAGS) -std=c99
 
 OBJECTS = tstt/frontend.o tstt/model.o tstt/wav.o tstt/dispatch.o tstt/threads.o \
     @TSTT_KERNELS@ \
+    r-cran-compatibility/r-cran-compatibility.o \
     rcpp_tstt.o \
     RcppExports.o
 

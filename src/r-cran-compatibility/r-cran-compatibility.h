@@ -8,7 +8,7 @@
  * (Writing R Extensions, section 'Writing portable packages'). This header redirects
  * printf/fprintf/fputs/... on stdout and stderr to the R package, which buffers the text
  * and shows it on the R console from the main R thread.
- * The functions are implemented in src/rcpp_tstt.cpp
+ * The functions are implemented in src/r-cran-compatibility/r-cran-compatibility.cpp
  * Writing to other files (FILE *) goes to the C library as usual.
  */
 #ifndef R_CRAN_COMPATIBILITY_H
@@ -40,6 +40,9 @@ int    r_cran_compatibility_fflush(FILE *stream);
 
 #ifdef __cplusplus
 }
+#include <string>
+/* Empties the buffer with the output on stdout/stderr and returns its text */
+std::string r_cran_compatibility_take();
 #endif
 
 #ifndef R_CRAN_COMPATIBILITY_DECLARATIONS_ONLY
