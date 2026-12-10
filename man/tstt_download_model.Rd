@@ -44,11 +44,17 @@ The following int8 quantized models are available
 Note that the models have their own license: CC-BY-4.0 for the NVIDIA models, Apache-2.0 for the Cohere model.
 }
 \examples{
-\donttest{
 path <- tstt_download_model("tiny", model_dir = tempdir())
 path
-if(file.exists(path$file_model)) file.remove(path$file_model)
-}
+path$file_model
+file.exists(path$file_model)
+
+## The model is not downloaded again if it already exists, unless overwrite = TRUE
+path <- tstt_download_model("tiny", model_dir = tempdir())
+path <- tstt_download_model("tiny", model_dir = tempdir(), overwrite = TRUE)
+
+## Clean up
+file.remove(path$file_model)
 }
 \seealso{
 \code{\link{tstt}}

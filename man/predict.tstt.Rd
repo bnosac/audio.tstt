@@ -46,23 +46,35 @@ an object of class \code{tstt_transcription} which is a list with elements
 Automatic Speech Recognition using a tstt model on 16 kHz WAV files
 }
 \examples{
-\dontrun{
-model <- tstt("tiny")
+model <- tstt("tiny", model_dir = tempdir())
 audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
+
+## Transcribe a 16 kHz WAV file
 trans <- predict(model, newdata = audio)
 trans
+trans$text
+trans$duration
+trans$timing$duration
 
-model <- tstt("cohere_nano", threads = 4)
-trans <- predict(model, newdata = audio, language = "en", threads = 4)
+## Transcribe using several threads
+trans <- predict(model, newdata = audio, threads = 2)
 trans
 
-## If you have audio which is not 16 kHz WAV,
-## consider using R package av to convert it to the desired format
-library(av)
-av_audio_convert("audio.mp3", output = "audio.wav",
-                 format = "wav", channels = 1, sample_rate = 16000)
-trans <- predict(model, newdata = "audio.wav", chunk = TRUE)
-}
+## Split the audio at pauses in chunks of at most 5 seconds
+trans <- predict(model, newdata = audio, chunk = TRUE, chunk_seconds = 5)
+trans
+
+## Transcribe a numeric vector of 16 kHz mono audio samples in the range [-1, 1]
+wav     <- readBin(audio, what = "raw", n = file.size(audio))
+start   <- grepRaw("data", wav) + 8
+samples <- readBin(wav[start:length(wav)], what = "integer", size = 2,
+                   n = (length(wav) - start + 1) / 2, endian = "little")
+samples <- samples / 32768
+trans   <- predict(model, newdata = samples)
+trans
+
+## Clean up
+file.remove(model$file)
 }
 \seealso{
 \code{\link{tstt}}
