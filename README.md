@@ -114,6 +114,20 @@ tstt transcription of 11.0 seconds of audio (took 0.12 seconds)
 and so my fellow americans ask not what your country can do for you ask what you can do for your country
 ```
 
+For other languages, use the multilingual `cohere_nano` model. The package also comes with a Dutch sample from the FLEURS dataset
+
+```r
+model <- tstt("cohere_nano", threads = 4)
+audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
+trans <- predict(model, newdata = audio, language = "nl", threads = 4)
+trans
+```
+
+```
+tstt transcription of 14.6 seconds of audio (took 0.32 seconds)
+De eerste kerstboezenfeesten van Japan werden georganiseerd door de keizer en waren alleen bedoeld voor hemzelf en andere aristocraten aan het keizerlijke hof.
+```
+
 ## More options
 
 ```r
