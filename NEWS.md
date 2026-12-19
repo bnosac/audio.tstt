@@ -1,3 +1,9 @@
+## CHANGES IN audio.tstt VERSION 0.2.1
+
+- Update tstt to commit e4b3532a (cohere: style guard against unpunctuated drift)
+  - Cohere Transcribe 2: when the model drifts into lowercase text without punctuation, which happens on some audio (often audiobooks), tstt adds punctuation back. Normal speech is unaffected.
+  - Use `tstt(..., flags = 1024L)` (TSTT_FLAG_NO_STYLE_GUARD) to turn the guard off and get the plain model output
+
 ## CHANGES IN audio.tstt VERSION 0.2
 
 - Fix the R CMD check notes, keeping the upstream tstt sources intact
