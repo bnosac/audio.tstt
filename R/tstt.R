@@ -5,6 +5,7 @@
 #' the name of the model which can be passed on to \code{\link{tstt_download_model}}
 #' @param threads the number of threads to use. Defaults to 1.
 #' @param flags integer with expert load flags of tstt (bitmask of the TSTT_FLAG_* values in tstt.h). Defaults to 0, which is the recommended setting.
+#' E.g. use \code{flags = 1024L} (TSTT_FLAG_NO_STYLE_GUARD) to turn off the punctuation guard of the Cohere models and get the plain greedy output of the model.
 #' @param ... further arguments passed on to \code{\link{tstt_download_model}} in case \code{x} is the name of a model, e.g. \code{model_dir}
 #' @return an object of class \code{tstt} which is a list with elements file, model (an external pointer to the loaded model) and info
 #' @export
