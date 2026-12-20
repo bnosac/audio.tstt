@@ -18,7 +18,10 @@ This repository contains an R package which is an Rcpp wrapper around the tstt l
 For the *development* version of this package:
 
 ```r
+# install from GitHub
 remotes::install_github("bnosac/audio.tstt")
+# install from r-universe
+install.packages("audio.tstt", repos = c("https://bnosac.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
 ## Models
