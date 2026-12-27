@@ -28,15 +28,18 @@ for(x in c("whisper-base", "whisper-small")){
   expect_true(grepl("what you can do for your country", trans$text, ignore.case = TRUE))
 }
 
-## English-only model
-model <- tstt("whisper-tiny.en", threads = 4, model_dir = model_dir)
-expect_false(grepl("multilingual", model$info))
-trans <- predict(model, newdata = jfk, threads = 4)
-expect_true(grepl("ask not what your country can do for you", trans$text, ignore.case = TRUE))
-expect_identical(predict(model, newdata = jfk, language = "en", threads = 4)$text, trans$text)
-## English-only models have no other languages and do not translate
-expect_error(predict(model, newdata = fleurs, language = "nl"), pattern = "Unsupported language")
-expect_error(predict(model, newdata = fleurs, type = "translate"), pattern = "can not translate")
+## English-only models
+for(x in c("whisper-tiny.en", "whisper-base.en", "whisper-small.en")){
+  model <- tstt(x, threads = 4, model_dir = model_dir)
+  expect_false(grepl("multilingual", model$info), info = x)
+  trans <- predict(model, newdata = jfk, threads = 4)
+  expect_true(grepl("ask not what your country can do for you", trans$text, ignore.case = TRUE), info = x)
+  expect_true(grepl("ask what you can do for your country", trans$text, ignore.case = TRUE), info = x)
+  expect_identical(predict(model, newdata = jfk, language = "en", threads = 4)$text, trans$text, info = x)
+  ## English-only models have no other languages and do not translate
+  expect_error(predict(model, newdata = fleurs, language = "nl"), pattern = "Unsupported language", info = x)
+  expect_error(predict(model, newdata = fleurs, type = "translate"), pattern = "can not translate", info = x)
+}
 
 ## Tiny multilingual model
 model <- tstt("whisper-tiny", threads = 4, model_dir = model_dir)

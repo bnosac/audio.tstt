@@ -7,7 +7,7 @@ The Python scripts in this folder convert Whisper models from Hugging Face to th
 
 Both are unchanged copies from `tools/` of [tstt v0.4.0](https://github.com/spelabs-ai/tstt/tree/v0.4.0/tools) (MIT license).
 
-The models whisper-tiny, whisper-tiny.en, whisper-base, whisper-small, whisper-medium, whisper-large-v3 and whisper-large-v3-turbo are already converted, e.g. `tstt("whisper-small")` downloads one of them. Use these scripts for the other ones, e.g. large-v2 or small.en.
+All Whisper models of OpenAI (tiny, base, small, medium, their English-only .en versions, large-v1, large-v2, large-v3 and large-v3-turbo) are already converted, e.g. `tstt("whisper-small")` downloads one of them. Use these scripts for other Whisper models with the same architecture, e.g. finetuned ones, or for another quantization.
 
 ## Install the requirements
 

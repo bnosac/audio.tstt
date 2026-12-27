@@ -36,12 +36,17 @@ Give `tstt` the name of a pretrained model and the model is downloaded (int8 `.t
 | `whisper-tiny` | Multilingual (99 languages) | [openai/whisper-tiny](https://huggingface.co/openai/whisper-tiny) | 38M | 41 MB | Apache-2.0 |
 | `whisper-tiny.en` | English | [openai/whisper-tiny.en](https://huggingface.co/openai/whisper-tiny.en) | 38M | 41 MB | Apache-2.0 |
 | `whisper-base` | Multilingual (99 languages) | [openai/whisper-base](https://huggingface.co/openai/whisper-base) | 73M | 77 MB | Apache-2.0 |
+| `whisper-base.en` | English | [openai/whisper-base.en](https://huggingface.co/openai/whisper-base.en) | 73M | 77 MB | Apache-2.0 |
 | `whisper-small` | Multilingual (99 languages) | [openai/whisper-small](https://huggingface.co/openai/whisper-small) | 242M | 250 MB | Apache-2.0 |
+| `whisper-small.en` | English | [openai/whisper-small.en](https://huggingface.co/openai/whisper-small.en) | 242M | 250 MB | Apache-2.0 |
 | `whisper-medium` | Multilingual (99 languages) | [openai/whisper-medium](https://huggingface.co/openai/whisper-medium) | 764M | 777 MB | Apache-2.0 |
+| `whisper-medium.en` | English | [openai/whisper-medium.en](https://huggingface.co/openai/whisper-medium.en) | 764M | 777 MB | Apache-2.0 |
+| `whisper-large-v1` | Multilingual (99 languages) | [openai/whisper-large](https://huggingface.co/openai/whisper-large) | 1543M | 1.6 GB | Apache-2.0 |
+| `whisper-large-v2` | Multilingual (99 languages) | [openai/whisper-large-v2](https://huggingface.co/openai/whisper-large-v2) | 1543M | 1.6 GB | Apache-2.0 |
 | `whisper-large-v3` | Multilingual (100 languages) | [openai/whisper-large-v3](https://huggingface.co/openai/whisper-large-v3) | 1544M | 1.6 GB | Apache-2.0 |
 | `whisper-large-v3-turbo` | Multilingual (100 languages) | [openai/whisper-large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 809M | 823 MB | MIT |
 
-The English models return lowercase text without punctuation. The Cohere and Whisper models return punctuated text.
+The NVIDIA models `tiny` and `accurate` return lowercase text without punctuation. The Cohere and Whisper models return punctuated text.
 
 ```r
 library(audio.tstt)
@@ -93,9 +98,9 @@ Larger models make fewer mistakes. Audio longer than 30 seconds is always split 
 trans <- predict(model, newdata = "example.wav", language = "en", chunk = TRUE, chunk_seconds = 15, threads = 4)
 ```
 
-The English-only models, like `whisper-tiny.en`, only do English and can not translate. `whisper-large-v3-turbo` was not trained to translate either: it returns text in the language of the audio. Use `whisper-medium` or `whisper-large-v3` for the best translations.
+The English-only models (`.en`) only do English and can not translate. `whisper-large-v3-turbo` was not trained to translate either: it returns text in the language of the audio. Use `whisper-medium` or `whisper-large-v3` for the best translations.
 
-Other Whisper models (e.g. large-v2 or the English-only small.en) can be converted from Hugging Face with the Python scripts in the package, see [inst/convert/README.md](inst/convert/README.md).
+All models of OpenAI in the table are already converted. Other Whisper models with the same architecture on Hugging Face, e.g. finetuned ones, can be converted with the Python scripts in the package, see [inst/convert/README.md](inst/convert/README.md).
 
 ## Example
 
@@ -216,7 +221,7 @@ trans <- predict(model, newdata = "output.wav")
 ## Licenses
 
 - The R package and the tstt code are MIT licensed, see LICENSE.note
-- The models have their own license: CC-BY-4.0 for the NVIDIA models (`tiny`, `accurate`), Apache-2.0 for the Cohere model (`cohere_nano`) and the Whisper models (`whisper-tiny`, `whisper-tiny.en`, `whisper-base`, `whisper-small`, `whisper-medium`, `whisper-large-v3`), MIT for `whisper-large-v3-turbo`
+- The models have their own license: CC-BY-4.0 for the NVIDIA models (`tiny`, `accurate`), Apache-2.0 for the Cohere model (`cohere_nano`) and the Whisper models (all `whisper-*` models except `whisper-large-v3-turbo`), MIT for `whisper-large-v3-turbo`
 
 ## Support in text mining
 

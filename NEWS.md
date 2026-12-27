@@ -1,7 +1,7 @@
 ## CHANGES IN audio.tstt VERSION 0.4.0
 
 - Update tstt to release v0.4.0, commit 5eed51e4e6d3b7278af74605c788ce6fa3137336 (Sat Dec 26 2026). The version number of the R package now follows the one of tstt
-  - Support for OpenAI Whisper models (tiny, base, small, medium, large-v3, large-v3-turbo and the English-only .en models). The models whisper-tiny, whisper-tiny.en, whisper-base, whisper-small, whisper-medium, whisper-large-v3 and whisper-large-v3-turbo can be downloaded by name, e.g. `tstt("whisper-base")`. Other ones can be converted from Hugging Face with the Python script inst/convert/convert_whisper.py of tstt
+  - Support for OpenAI Whisper models (tiny, base, small, medium, large-v1, large-v2, large-v3, large-v3-turbo and the English-only tiny.en, base.en, small.en and medium.en). These can be downloaded by name, e.g. `tstt("whisper-base")`. Other ones can be converted from Hugging Face with the Python script inst/convert/convert_whisper.py of tstt
   - Kernels for CPUs with AVX-512/VNNI and faster kernels for x86_64 CPUs without AVX2
   - On macOS arm64 the Whisper encoder uses the Accelerate framework, if tstt finds that it gives exactly the same results as its own kernel
 - predict.tstt gains argument `type`, either 'transcribe' (the default) or 'translate': use `type = "translate"` to translate speech to English with a multilingual Whisper model

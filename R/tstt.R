@@ -176,8 +176,13 @@ print.tstt_transcription <- function(x, ...){
 #' \item{whisper-tiny: multilingual (99 languages), OpenAI Whisper tiny (41MB)}
 #' \item{whisper-tiny.en: English, OpenAI Whisper tiny.en (41MB)}
 #' \item{whisper-base: multilingual (99 languages), OpenAI Whisper base (77MB)}
+#' \item{whisper-base.en: English, OpenAI Whisper base.en (77MB)}
 #' \item{whisper-small: multilingual (99 languages), OpenAI Whisper small (250MB)}
+#' \item{whisper-small.en: English, OpenAI Whisper small.en (250MB)}
 #' \item{whisper-medium: multilingual (99 languages), OpenAI Whisper medium (777MB)}
+#' \item{whisper-medium.en: English, OpenAI Whisper medium.en (777MB)}
+#' \item{whisper-large-v1: multilingual (99 languages), OpenAI Whisper large-v1 (1.6GB)}
+#' \item{whisper-large-v2: multilingual (99 languages), OpenAI Whisper large-v2 (1.6GB)}
 #' \item{whisper-large-v3: multilingual (100 languages), OpenAI Whisper large-v3 (1.6GB)}
 #' \item{whisper-large-v3-turbo: multilingual (100 languages), OpenAI Whisper large-v3-turbo (823MB), not trained to translate}
 #' }
@@ -211,8 +216,9 @@ print.tstt_transcription <- function(x, ...){
 #' ## Clean up
 #' file.remove(path$file_model)
 tstt_download_model <- function(x = c("tiny", "accurate", "cohere_nano",
-                                  "whisper-tiny", "whisper-tiny.en", "whisper-base", "whisper-small",
-                                  "whisper-medium", "whisper-large-v3", "whisper-large-v3-turbo"),
+                                  "whisper-tiny", "whisper-tiny.en", "whisper-base", "whisper-base.en",
+                                  "whisper-small", "whisper-small.en", "whisper-medium", "whisper-medium.en",
+                                  "whisper-large-v1", "whisper-large-v2", "whisper-large-v3", "whisper-large-v3-turbo"),
                                 model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
                                 version = "0.4.0",
                                 overwrite = FALSE,
