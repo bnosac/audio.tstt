@@ -1,3 +1,8 @@
+## CHANGES IN audio.tstt VERSION 0.4.1
+
+- predict.tstt gains `type = "language"` to detect the language of the audio without transcribing it, with the probability of each language. This works with the multilingual Whisper models, on the first 30 seconds of the audio or on each chunk with `chunk = TRUE`
+- Local change to src/tstt (model.c, whisper.inc and tstt.h), which is not in upstream tstt: functions tstt_detect_language, tstt_detect_n_languages and tstt_detect_language_code. Keep this change when updating tstt
+
 ## CHANGES IN audio.tstt VERSION 0.4.0
 
 - Update tstt to release v0.4.0, commit 5eed51e4e6d3b7278af74605c788ce6fa3137336 (Sat Dec 26 2026). The version number of the R package now follows the one of tstt

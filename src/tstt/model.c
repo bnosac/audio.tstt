@@ -133,6 +133,7 @@ struct tstt_state {
     int arena_ext;
 #if defined(TSTT_COHERE) || defined(TSTT_WHISPER)
     char lang[8];        /* "" = auto, else a code of the model's language table, e.g. "en" */
+    struct whisper_detect *detect; /* not NULL: only detect the language (tstt_detect_language) */
 #endif
 #ifdef TSTT_COHERE
     int cohere_clean;    /* 0 = verbatim (default), 1 = clean */
@@ -1802,4 +1803,46 @@ int tstt_transcribe_chunked(tstt_model *m, const float *audio, int n_samples, fl
 #endif
     if (out_cap) out[pos < out_cap ? pos : out_cap - 1] = 0;
     return err ? -1 : (int)pos;
+}
+
+/* ------------------------------------------------------------------ language detection */
+int tstt_detect_n_languages(const tstt_model *m) {
+#ifdef TSTT_WHISPER
+    if (m && m->whisper && m->whisper->multilingual) return m->whisper->n_langs;
+#endif
+    (void)m;
+    return 0;
+}
+
+int tstt_detect_language_code(const tstt_model *m, int i, char code[8]) {
+    if (!code || i < 0 || i >= tstt_detect_n_languages(m)) return -1;
+    memset(code, 0, 8);
+#ifdef TSTT_WHISPER
+    memcpy(code, m->whisper->langs + 8 * i, 4);
+#endif
+    return 0;
+}
+
+int tstt_detect_language(tstt_model *m, const float *audio, int n_samples, float max_chunk_s, int max_windows, int *start,
+                         int *len, float *probs) {
+    if (!tstt_detect_n_languages(m) || !m->def || max_windows < 1 || !start || !len || !probs) return -1;
+#ifdef TSTT_WHISPER
+    tstt_state *st = m->def;
+    whisper_detect_t det = {start, len, probs, max_windows, 0};
+    char lang[sizeof st->lang], out[8];
+    memcpy(lang, st->lang, sizeof lang);
+    st->lang[0] = 0;
+    st->detect = &det;
+    if (max_windows == 1 && n_samples > whisper_window(m->whisper)) n_samples = whisper_window(m->whisper);
+    const int r = max_windows == 1 ? tstt_transcribe_state(m, st, audio, n_samples, out, sizeof out)
+                                   : tstt_transcribe_chunked(m, audio, n_samples, max_chunk_s, out, sizeof out);
+    st->detect = NULL;
+    memcpy(st->lang, lang, sizeof lang);
+    if (r < 0) return -1;
+    whisper_detect_sort(&det, m->whisper->n_langs);
+    return det.n;
+#else
+    (void)audio; (void)n_samples; (void)max_chunk_s;
+    return -1;
+#endif
 }

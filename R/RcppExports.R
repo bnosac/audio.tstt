@@ -17,3 +17,11 @@ tstt_transcribe_samples <- function(model, x, language = "auto", mode = "verbati
     .Call('_audio_tstt_tstt_transcribe_samples', PACKAGE = 'audio.tstt', model, x, language, mode, type, chunk, chunk_seconds, threads)
 }
 
+tstt_detect_file <- function(model, path, chunk = FALSE, chunk_seconds = 0, threads = 1L) {
+    .Call('_audio_tstt_tstt_detect_file', PACKAGE = 'audio.tstt', model, path, chunk, chunk_seconds, threads)
+}
+
+tstt_detect_samples <- function(model, x, chunk = FALSE, chunk_seconds = 0, threads = 1L) {
+    .Call('_audio_tstt_tstt_detect_samples', PACKAGE = 'audio.tstt', model, x, chunk, chunk_seconds, threads)
+}
+

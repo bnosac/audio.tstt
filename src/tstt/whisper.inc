@@ -39,6 +39,9 @@ typedef struct whisper_model {
     tstt_attend_fn attend;             /* encoder attention through Accelerate (tstt_attend_pick), or NULL: gemm_packed */
 } whisper_model_t;
 
+/* tstt_detect_language: the windows done so far, probs is [cap][n_langs] */
+typedef struct whisper_detect { int *start, *len; float *probs; int cap, n; } whisper_detect_t;
+
 #ifdef TSTT_PROFILE
 #define NWPROF 12
 static double wprof[NWPROF];
@@ -996,6 +999,29 @@ static void whisper_pick(void *a, int i, int th) {
     s->done = drop || s->n == c->max_new;
 }
 
+/* p[k] = probability of language k: softmax over the language tokens of the SOT row of logits */
+static void whisper_lang_probs(const whisper_model_t *c, const float *logits, float *p) {
+    float mx = -INFINITY, sum = 0.f;
+    for (int k = 0; k < c->n_langs; k++) {
+        p[k] = logits[whisper_u32(c->langs + 8 * k + 4)];
+        if (p[k] > mx) mx = p[k];
+    }
+    for (int k = 0; k < c->n_langs; k++) sum += p[k] = expf(p[k] - mx);
+    for (int k = 0; k < c->n_langs; k++) p[k] /= sum;
+}
+
+/* The windows in chronological order (whisper_transcribe_spans goes through them by length). */
+static void whisper_detect_sort(whisper_detect_t *t, int n_langs) {
+    for (int i = 1; i < t->n; i++)
+        for (int j = i; j > 0 && t->start[j - 1] > t->start[j]; j--) {
+            const int s = t->start[j], l = t->len[j];
+            t->start[j] = t->start[j - 1], t->start[j - 1] = s;
+            t->len[j] = t->len[j - 1], t->len[j - 1] = l;
+            float *a = t->probs + (size_t)j * n_langs, *b = a - n_langs;
+            for (int k = 0; k < n_langs; k++) { const float f = a[k]; a[k] = b[k]; b[k] = f; }
+        }
+}
+
 /* transcripts (toks, n) of nseq encoded windows; ap: arena memory. Errors go to st->err. */
 static void whisper_decode(const tstt_model *m, tstt_state *st, const whisper_layout_t *lo, wseq_t *seqs, int nseq, uint8_t *ap) {
     const whisper_model_t *c = m->whisper;
@@ -1046,6 +1072,13 @@ static void whisper_decode(const tstt_model *m, tstt_state *st, const whisper_la
         if (i) memcpy(w.h + (size_t)i * d, w.h + (size_t)(i * m0) * d, sizeof(float) * (size_t)d);
     }
     gemm(st, &c->d_emb, NULL, w.h, nseq, logits);
+    if (st->detect) { /* tstt_detect_language: done after the SOT row */
+        for (int i = 0; i < nseq && !st->err; i++)
+            whisper_lang_probs(c, logits + (size_t)i * V, st->detect->probs + (size_t)(st->detect->n + i) * c->n_langs);
+        WPE(6);
+        st->ctx.gemv_min = prev_gemv_min;
+        return;
+    }
     for (int i = 0; i < nseq; i++) {
         const float *lg = logits + (size_t)i * V;
         /* The log-probabilities only matter when the window may be silent (an extra pass over V per step otherwise). */
@@ -1093,6 +1126,7 @@ static int whisper_transcribe_batch(const tstt_model *m, tstt_state *st, const f
                                     const size_t *cap, int *len) {
     const whisper_model_t *c = m->whisper;
     whisper_layout_t lo;
+    if (st->detect && n > st->detect->cap - st->detect->n) return -1;
     if (whisper_plan(m, n, st->nthreads, &lo)) return -1;
     if (lo.total + 64 > st->arena_cap && !(st->arena_ext && lo.total <= st->arena_cap)) { /* external arenas are 64-byte aligned */
         if (st->arena_ext) return -1;
@@ -1135,6 +1169,14 @@ static int whisper_transcribe_batch(const tstt_model *m, tstt_state *st, const f
 
     whisper_decode(m, st, &lo, seqs, n, dec);
     if (st->err) return -1;
+    if (st->detect) {
+        for (int i = 0; i < n; i++, st->detect->n++) {
+            st->detect->start[st->detect->n] = sp[i].start, st->detect->len[st->detect->n] = sp[i].len;
+            len[i] = 0;
+            if (cap[i]) out[i][0] = 0;
+        }
+        return 0;
+    }
     for (int i = 0; i < n; i++) {
         const wseq_t *s = &seqs[i];
         /* openai-whisper's silence rule: no_speech_threshold 0.6 and logprob_threshold -1 */

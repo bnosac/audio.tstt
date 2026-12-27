@@ -92,6 +92,14 @@ De eerste kerst op bloedse feesten van Japan werden georganiseerd door de kijzer
 The first Christmas party of Japan was organized by the Kaiser and were meant only for himself and other aristocrats and the Kaiser's court.
 ```
 
+Use `type = "language"` to only detect the language, without transcribing the audio. This uses the first 30 seconds of the audio, or each chunk with `chunk = TRUE`
+
+```r
+lang <- predict(model, newdata = audio, type = "language", threads = 4)
+lang$language
+head(lang$probabilities)
+```
+
 Larger models make fewer mistakes. Audio longer than 30 seconds is always split at pauses, use `chunk_seconds` for shorter chunks
 
 ```r
