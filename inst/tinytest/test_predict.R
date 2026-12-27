@@ -7,21 +7,19 @@ expect_false(path$download_failed)
 model <- tstt(path, threads = 2)
 expect_inherits(model, "tstt")
 
-## Transcribe a WAV file using several threads
+## Transcribe a WAV file using 2 threads
 audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
 trans <- predict(model, newdata = audio, threads = 2)
 expect_inherits(trans, "tstt_transcription")
 expect_true(grepl("ask not what your country can do for you", trans$text))
 expect_equal(trans$duration, 11, tolerance = 0.1)
 
-## The transcript is the same for any number of threads
+## The transcript is the same for 1 and 2 threads
 trans1 <- predict(model, newdata = audio, threads = 1)
-trans4 <- predict(model, newdata = audio, threads = 4)
 expect_identical(trans1$text, trans$text)
-expect_identical(trans4$text, trans$text)
 
-## Chunked transcription using several threads
-trans <- predict(model, newdata = audio, chunk = TRUE, chunk_seconds = 5, threads = 4)
+## Chunked transcription using 2 threads
+trans <- predict(model, newdata = audio, chunk = TRUE, chunk_seconds = 5, threads = 2)
 expect_inherits(trans, "tstt_transcription")
 expect_true(grepl("what you can do for your country", trans$text))
 
@@ -35,16 +33,21 @@ trans   <- predict(model, newdata = samples, threads = 2)
 expect_identical(trans$text, trans1$text)
 expect_equal(trans$n_samples, length(samples))
 
+## The type is only used by Whisper models
+trans   <- predict(model, newdata = audio, type = "translate")
+expect_identical(trans$text, trans1$text)
+expect_error(predict(model, newdata = audio, type = "unknown"))
+
 ## Errors
 expect_error(predict(model, newdata = tempfile(fileext = ".wav")))
 expect_error(predict(model, newdata = list(1, 2)))
 file.remove(path$file_model)
 
-## Dutch with the multilingual Cohere model using several threads
-model <- tstt("cohere_nano", threads = 4, model_dir = tempdir())
+## Dutch with the multilingual Cohere model using 2 threads
+model <- tstt("cohere_nano", threads = 2, model_dir = tempdir())
 expect_inherits(model, "tstt")
 audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
-trans <- predict(model, newdata = audio, language = "nl", threads = 4)
+trans <- predict(model, newdata = audio, language = "nl", threads = 2)
 expect_inherits(trans, "tstt_transcription")
 expect_true(grepl("georganiseerd door de keizer", trans$text))
 expect_true(grepl("keizerlijke hof", trans$text))

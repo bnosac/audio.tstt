@@ -23,6 +23,8 @@ an object of class \code{tstt} which is a list with elements file, model (an ext
 \description{
 Load a 'tstt' speech-to-text model.
 Models are files in the '.tstt' format, which can be downloaded with \code{\link{tstt_download_model}}.
+Other OpenAI Whisper models can be converted from Hugging Face to the '.tstt' format with the Python script
+\code{system.file(package = "audio.tstt", "convert", "convert_whisper.py")}, pass the path to the converted file as \code{x}.
 }
 \examples{
 ## Load a model by name, it is downloaded if it is not in model_dir yet
@@ -41,6 +43,11 @@ model
 
 ## Clean up
 file.remove(path$file_model)
+
+## Load an OpenAI Whisper model
+model <- tstt("whisper-tiny", model_dir = tempdir())
+model
+file.remove(model$file)
 }
 \seealso{
 \code{\link{predict.tstt}}, \code{\link{tstt_download_model}}

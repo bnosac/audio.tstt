@@ -4,12 +4,16 @@
 ##
 ## tstt compiles its kernels once per instruction set and picks the best table at runtime
 ## (src/tstt/dispatch.c), this mimics the upstream Makefile of https://github.com/spelabs-ai/tstt
-##  - x86_64: baseline + AVX2/FMA + AVX-VNNI kernels
+##  - x86_64: baseline + AVX2/FMA + AVX-VNNI + AVX-512/VNNI kernels
 ##  - arm64:  ARMv8.0 NEON + ARMv8.2 dotprod + ARMv8.2 dotprod/fp16 kernels
 ##  - other architectures or a compiler which does not support these instruction sets:
 ##    one kernel table compiled with the default flags of R
 ## The instruction set specific flags are only used for the kernel files which are only
 ## called at runtime on a CPU which supports these instructions.
+##
+## On macOS arm64 the attention of the Whisper encoder uses the Accelerate framework of the system, only if
+## the macOS version for which is compiled has it (13.3 or later). tstt checks when loading a model that it
+## gives exactly the same results as its own kernel and otherwise does not use it.
 ##
 ## Environment variables which can be set before installing the package
 ##  - TSTT_SIMD=0 : do not compile the instruction set specific kernels, only use the default flags of R
@@ -41,6 +45,9 @@ __m256 f(__m256 a, __m256 b, __m256 c) { return _mm256_fmadd_ps(a, b, c); }
 __m256i g(__m256i a, __m256i b) { return _mm256_add_epi32(a, b); }'
 X86_VNNI='#include <immintrin.h>
 __m256i f(__m256i a, __m256i b, __m256i c) { return _mm256_dpbusd_avx_epi32(a, b, c); }'
+X86_AVX512='#include <immintrin.h>
+__m512i f(__m512i a, __m512i b, __m512i c) { return _mm512_dpbusd_epi32(a, b, c); }
+__m512 g(__m512 a, __m256 b) { return _mm512_insertf32x8(a, b, 1); }'
 ARM_NEON='#include <arm_neon.h>
 int32x4_t f(int32x4_t a, int16x8_t b) { return vpadalq_s16(a, b); }'
 ARM_DOTPROD='#include <arm_neon.h>
@@ -53,8 +60,14 @@ ARM_FP16='#include <arm_neon.h>
 #error no dotprod/fp16
 #endif
 float16x8_t f(float16x8_t a, float16x8_t b, float16x8_t c) { return vfmaq_f16(a, b, c); }'
+ACCELERATE='#define ACCELERATE_NEW_LAPACK
+#include <Accelerate/Accelerate.h>
+void f(const float *a, const float *b, float *c) {
+  cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans, 2, 2, 2, 1.f, a, 2, b, 2, 0.f, c, 2);
+}'
 
 TSTT_DISPATCH=""
+TSTT_LIBS=""
 TSTT_KERNELS="tstt/kernels_default.o"
 TSTT_INFO="default flags of R"
 case "${TSTT_SIMD}" in
@@ -64,10 +77,10 @@ case "${TSTT_SIMD}" in
   *)
     case "${TSTT_ARCH}" in
       x86_64|amd64|AMD64)
-        if tstt_cc_supports "-mavx2 -mfma" "${X86_AVX2}" && tstt_cc_supports "-mavx2 -mfma -mavxvnni" "${X86_VNNI}"; then
+        if tstt_cc_supports "-mavx2 -mfma" "${X86_AVX2}" && tstt_cc_supports "-mavx2 -mfma -mavxvnni" "${X86_VNNI}" && tstt_cc_supports "-mavx2 -mfma -mavx512f -mavx512dq -mavx512bw -mavx512vl -mavx512vnni" "${X86_AVX512}"; then
           TSTT_DISPATCH="-DTSTT_DISPATCH_X86"
-          TSTT_KERNELS="tstt/kernels_base.o tstt/kernels_avx2.o tstt/kernels_vnni.o"
-          TSTT_INFO="x86_64 runtime dispatch: baseline, AVX2/FMA (-mavx2 -mfma), AVX-VNNI (-mavx2 -mfma -mavxvnni)"
+          TSTT_KERNELS="tstt/kernels_base.o tstt/kernels_avx2.o tstt/kernels_vnni.o tstt/kernels_avx512.o"
+          TSTT_INFO="x86_64 runtime dispatch: baseline, AVX2/FMA (-mavx2 -mfma), AVX-VNNI (-mavx2 -mfma -mavxvnni), AVX-512/VNNI (-mavx2 -mfma -mavx512f -mavx512dq -mavx512bw -mavx512vl -mavx512vnni)"
         fi
         ;;
       arm64|aarch64)
@@ -75,6 +88,11 @@ case "${TSTT_SIMD}" in
           TSTT_DISPATCH="-DTSTT_DISPATCH_ARM64"
           TSTT_KERNELS="tstt/kernels_neon.o tstt/kernels_dotprod.o tstt/kernels_fp16.o"
           TSTT_INFO="arm64 runtime dispatch: NEON (-march=armv8-a), dotprod (-march=armv8.2-a+dotprod), dotprod/fp16 (-march=armv8.2-a+dotprod+fp16)"
+          if test "`uname -s`" = "Darwin" && tstt_cc_supports "-Werror=unguarded-availability-new" "${ACCELERATE}"; then
+            TSTT_DISPATCH="${TSTT_DISPATCH} -DTSTT_ACCELERATE"
+            TSTT_LIBS="-framework Accelerate"
+            TSTT_INFO="${TSTT_INFO}, Accelerate"
+          fi
         fi
         ;;
     esac
@@ -88,6 +106,7 @@ echo "  - tstt kernels: ${TSTT_INFO}"
 echo "  - kernel objects: ${TSTT_KERNELS}"
 
 sed -e "s|@TSTT_DISPATCH@|${TSTT_DISPATCH}|" \
+    -e "s|@TSTT_LIBS@|${TSTT_LIBS}|" \
     -e "s|@TSTT_KERNELS@|${TSTT_KERNELS}|" \
     src/Makevars.in > src/Makevars
 exit 0

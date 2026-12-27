@@ -1,3 +1,14 @@
+## CHANGES IN audio.tstt VERSION 0.4.0
+
+- Update tstt to release v0.4.0, commit 5eed51e4e6d3b7278af74605c788ce6fa3137336 (Sat Dec 26 2026). The version number of the R package now follows the one of tstt
+  - Support for OpenAI Whisper models (tiny, base, small, medium, large-v1, large-v2, large-v3, large-v3-turbo and the English-only tiny.en, base.en, small.en and medium.en). These can be downloaded by name, e.g. `tstt("whisper-base")`. Other ones can be converted from Hugging Face with the Python script inst/convert/convert_whisper.py of tstt
+  - Kernels for CPUs with AVX-512/VNNI and faster kernels for x86_64 CPUs without AVX2
+  - On macOS arm64 the Whisper encoder uses the Accelerate framework, if tstt finds that it gives exactly the same results as its own kernel
+- predict.tstt gains argument `type`, either 'transcribe' (the default) or 'translate': use `type = "translate"` to translate speech to English with a multilingual Whisper model
+- More examples and unit tests of Whisper: tests on a tiny Whisper model with random weights (inst/tinytest/tinywhisper.q8.tstt) which need no download and tests on the real models
+- tstt_download_model now downloads all models from https://huggingface.co/bnosac/audio.tstt instead of from the tstt releases on GitHub. The models tiny, accurate and cohere_nano are the same files as before. Argument `version` is the folder at Hugging Face and defaults to '0.4.0'
+- The local change to src/tstt/kernels_x86_vnni.c is no longer needed, all files in src/tstt are again the upstream ones
+
 ## CHANGES IN audio.tstt VERSION 0.2.1
 
 - Update tstt to commit e4b3532156410f89113f1e747192b065ac9b84c3 (Fri Dec 11 2026, 5 commits after tstt release v0.3.0, before v0.4.0): cohere: style guard against unpunctuated drift

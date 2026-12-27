@@ -9,3 +9,4 @@ src/.*\.so$
 src/.*\.dll$
 ^\.gitattributes$
 ^[^/]*\.tstt$
+__pycache__
