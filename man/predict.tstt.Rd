@@ -12,7 +12,7 @@
   chunk = FALSE,
   chunk_seconds = 0,
   threads = 1L,
-  task = c("transcribe", "translate"),
+  type = c("transcribe", "translate"),
   ...
 )
 }
@@ -32,8 +32,8 @@ or a numeric vector with mono audio samples in the range [-1, 1] at a sample rat
 
 \item{threads}{the number of threads to use. Defaults to 1.}
 
-\item{task}{either 'transcribe' (text in the language of the audio) or 'translate' (translate the speech to English text). Only used by the Whisper models,
-English-only Whisper models can not translate. Defaults to 'transcribe'.}
+\item{type}{either 'transcribe' (text in the language of the audio) or 'translate' (translate the speech to English text). Only used by the Whisper models,
+English-only Whisper models can not translate and whisper-large-v3-turbo was not trained to do so. Defaults to 'transcribe'.}
 
 \item{...}{not used}
 }
@@ -80,6 +80,25 @@ file.remove(model$file)
 model <- tstt("cohere_nano", threads = 1, model_dir = tempdir())
 audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
 trans <- predict(model, newdata = audio, language = "nl", threads = 1)
+trans
+file.remove(model$file)
+
+## Transcribe with an OpenAI Whisper model (77MB)
+model <- tstt("whisper-base", threads = 1, model_dir = tempdir())
+audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
+trans <- predict(model, newdata = audio, language = "en")
+trans
+## Split the audio at pauses in chunks of at most 5 seconds
+trans <- predict(model, newdata = audio, language = "en", chunk = TRUE, chunk_seconds = 5)
+trans
+## Detect the language of the audio or provide it
+audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
+trans <- predict(model, newdata = audio)
+trans
+trans <- predict(model, newdata = audio, language = "nl", type = "transcribe")
+trans
+## Translate the Dutch speech to English text
+trans <- predict(model, newdata = audio, language = "nl", type = "translate")
 trans
 file.remove(model$file)
 }

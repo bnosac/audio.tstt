@@ -32,7 +32,7 @@ static tstt_model *tstt_get_model(SEXP model) {
 }
 
 static Rcpp::List tstt_run(tstt_model *m, const std::vector<float> &audio,
-                           std::string language, std::string mode, std::string task,
+                           std::string language, std::string mode, std::string type,
                            bool chunk, double chunk_seconds, int threads) {
     int n_samples = (int)audio.size();
     if (audio.size() > (size_t)TSTT_MAX_SAMPLES) {
@@ -45,8 +45,8 @@ static Rcpp::List tstt_run(tstt_model *m, const std::vector<float> &audio,
     if (tstt_set_mode(m, mode.c_str()) != 0) {
         Rcpp::stop("Unsupported mode: " + mode);
     }
-    if (tstt_set_task(m, task.c_str()) != 0) {
-        Rcpp::stop("Unsupported task: " + task + ", English-only Whisper models can not translate");
+    if (tstt_set_task(m, type.c_str()) != 0) {
+        Rcpp::stop("Unsupported type: " + type + ", English-only Whisper models can not translate");
     }
     // generous upper bound on the transcript size: 160 bytes per second of audio
     std::vector<char> out((size_t)n_samples / 100 + 4096, 0);
@@ -88,7 +88,7 @@ std::string tstt_model_info(SEXP model) {
 
 // [[Rcpp::export]]
 Rcpp::List tstt_transcribe_file(SEXP model, std::string path,
-                                std::string language = "auto", std::string mode = "verbatim", std::string task = "transcribe",
+                                std::string language = "auto", std::string mode = "verbatim", std::string type = "transcribe",
                                 bool chunk = false, double chunk_seconds = 0, int threads = 1) {
     tstt_model *m = tstt_get_model(model);
     float *samples = NULL;
@@ -99,14 +99,14 @@ Rcpp::List tstt_transcribe_file(SEXP model, std::string path,
     }
     std::vector<float> audio(samples, samples + n_samples);
     free(samples);
-    return tstt_run(m, audio, language, mode, task, chunk, chunk_seconds, threads);
+    return tstt_run(m, audio, language, mode, type, chunk, chunk_seconds, threads);
 }
 
 // [[Rcpp::export]]
 Rcpp::List tstt_transcribe_samples(SEXP model, Rcpp::NumericVector x,
-                                   std::string language = "auto", std::string mode = "verbatim", std::string task = "transcribe",
+                                   std::string language = "auto", std::string mode = "verbatim", std::string type = "transcribe",
                                    bool chunk = false, double chunk_seconds = 0, int threads = 1) {
     tstt_model *m = tstt_get_model(model);
     std::vector<float> audio(x.begin(), x.end());
-    return tstt_run(m, audio, language, mode, task, chunk, chunk_seconds, threads);
+    return tstt_run(m, audio, language, mode, type, chunk, chunk_seconds, threads);
 }

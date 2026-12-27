@@ -26,15 +26,22 @@ install.packages("audio.tstt", repos = c("https://bnosac.r-universe.dev", "https
 
 ## Models
 
-Give `tstt` the name of a pretrained model and the model is downloaded (int8 `.tstt` files from the [tstt releases](https://github.com/spelabs-ai/tstt/releases)).
+Give `tstt` the name of a pretrained model and the model is downloaded (int8 `.tstt` files from the [tstt releases](https://github.com/spelabs-ai/tstt/releases), the Whisper models from [Hugging Face](https://huggingface.co/bnosac/whisper-tstt)).
 
 | Name          | Language                  | Based on                                                                                         | Parameters | Size   | License    |
 |---------------|---------------------------|--------------------------------------------------------------------------------------------------|-----------:|-------:|------------|
 | `tiny`        | English                   | [nvidia/stt_en_conformer_ctc_small](https://huggingface.co/nvidia/stt_en_conformer_ctc_small)    | 13M        | 14 MB  | CC-BY-4.0  |
 | `accurate`    | English                   | [nvidia/parakeet-tdt_ctc-110m](https://huggingface.co/nvidia/parakeet-tdt_ctc-110m)              | 114M       | 117 MB | CC-BY-4.0  |
 | `cohere_nano` | Multilingual (14 languages) | [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 456M | 446 MB | Apache-2.0 |
+| `whisper-tiny` | Multilingual (99 languages) | [openai/whisper-tiny](https://huggingface.co/openai/whisper-tiny) | 38M | 41 MB | Apache-2.0 |
+| `whisper-tiny.en` | English | [openai/whisper-tiny.en](https://huggingface.co/openai/whisper-tiny.en) | 38M | 41 MB | Apache-2.0 |
+| `whisper-base` | Multilingual (99 languages) | [openai/whisper-base](https://huggingface.co/openai/whisper-base) | 73M | 77 MB | Apache-2.0 |
+| `whisper-small` | Multilingual (99 languages) | [openai/whisper-small](https://huggingface.co/openai/whisper-small) | 242M | 250 MB | Apache-2.0 |
+| `whisper-medium` | Multilingual (99 languages) | [openai/whisper-medium](https://huggingface.co/openai/whisper-medium) | 764M | 777 MB | Apache-2.0 |
+| `whisper-large-v3` | Multilingual (100 languages) | [openai/whisper-large-v3](https://huggingface.co/openai/whisper-large-v3) | 1544M | 1.6 GB | Apache-2.0 |
+| `whisper-large-v3-turbo` | Multilingual (100 languages) | [openai/whisper-large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 809M | 823 MB | MIT |
 
-The English models return lowercase text without punctuation. The Cohere model returns punctuated text.
+The English models return lowercase text without punctuation. The Cohere and Whisper models return punctuated text.
 
 ```r
 library(audio.tstt)
@@ -49,21 +56,46 @@ model <- tstt(path)
 
 ### Whisper models
 
-OpenAI Whisper models (tiny, base, small, medium, large-v3, large-v3-turbo and the English-only `.en` models) work as well.
-They are not part of the tstt releases, so convert them once from Hugging Face with the Python script of [tstt](https://github.com/spelabs-ai/tstt/blob/v0.4.0/docs/MODELS.md) (needs numpy and torch)
-
-```sh
-git clone --branch v0.4.0 https://github.com/spelabs-ai/tstt
-git clone https://huggingface.co/openai/whisper-base   # needs git lfs
-python tstt/tools/convert_whisper.py whisper-base whisper-base.q8.tstt --quant q8 --rowsums
-```
+OpenAI Whisper models transcribe 99 languages and can translate speech to English text.
 
 ```r
-model <- tstt("whisper-base.q8.tstt", threads = 4)
-trans <- predict(model, newdata = "example.wav", language = "en", chunk = TRUE, threads = 4)
-## Translate speech in any language to English
-trans <- predict(model, newdata = "example.wav", task = "translate", chunk = TRUE, threads = 4)
+library(audio.tstt)
+model <- tstt("whisper-small", threads = 4)
+
+## English
+audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
+trans <- predict(model, newdata = audio, language = "en", threads = 4)
+trans$text
 ```
+
+```
+And so my fellow Americans, ask not what your country can do for you, ask what you can do for your country.
+```
+
+Transcribe Dutch, or translate the Dutch speech to English with `type = "translate"`. Without `language`, Whisper detects the language.
+
+```r
+audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
+trans <- predict(model, newdata = audio, language = "nl", type = "transcribe", threads = 4)
+trans$text
+trans <- predict(model, newdata = audio, language = "nl", type = "translate", threads = 4)
+trans$text
+```
+
+```
+De eerste kerst op bloedse feesten van Japan werden georganiseerd door de kijzer en waren alleen bedoeld voor hemzelf en andere elkusterkraden en keizelijke hof.
+The first Christmas party of Japan was organized by the Kaiser and were meant only for himself and other aristocrats and the Kaiser's court.
+```
+
+Larger models make fewer mistakes. Audio longer than 30 seconds is always split at pauses, use `chunk_seconds` for shorter chunks
+
+```r
+trans <- predict(model, newdata = "example.wav", language = "en", chunk = TRUE, chunk_seconds = 15, threads = 4)
+```
+
+The English-only models, like `whisper-tiny.en`, only do English and can not translate. `whisper-large-v3-turbo` was not trained to translate either: it returns text in the language of the audio. Use `whisper-medium` or `whisper-large-v3` for the best translations.
+
+Other Whisper models (e.g. large-v2 or the English-only small.en) can be converted from Hugging Face with the Python scripts in the package, see [inst/convert/README.md](inst/convert/README.md).
 
 ## Example
 
@@ -184,7 +216,7 @@ trans <- predict(model, newdata = "output.wav")
 ## Licenses
 
 - The R package and the tstt code are MIT licensed, see LICENSE.note
-- The models have their own license: CC-BY-4.0 for the NVIDIA models (`tiny`, `accurate`), Apache-2.0 for the Cohere model (`cohere_nano`), MIT for the OpenAI Whisper models
+- The models have their own license: CC-BY-4.0 for the NVIDIA models (`tiny`, `accurate`), Apache-2.0 for the Cohere model (`cohere_nano`) and the Whisper models (`whisper-tiny`, `whisper-tiny.en`, `whisper-base`, `whisper-small`, `whisper-medium`, `whisper-large-v3`), MIT for `whisper-large-v3-turbo`
 
 ## Support in text mining
 

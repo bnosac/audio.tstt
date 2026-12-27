@@ -8,4 +8,6 @@ src/*.dll
 src/tstt/*.o
 dev/
 *.tstt
+!inst/tinytest/tinywhisper.q8.tstt
 src/Makevars
+__pycache__/

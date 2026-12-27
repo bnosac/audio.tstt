@@ -1,8 +1,8 @@
 #' @title Automatic Speech Recognition using tstt
 #' @description Load a 'tstt' speech-to-text model.
 #' Models are files in the '.tstt' format, which can be downloaded with \code{\link{tstt_download_model}}.
-#' OpenAI Whisper models can be used as well, these need to be converted first to the '.tstt' format with the script tools/convert_whisper.py
-#' from \url{https://github.com/spelabs-ai/tstt}, pass the path to the converted file as \code{x}.
+#' Other OpenAI Whisper models can be converted from Hugging Face to the '.tstt' format with the Python script
+#' \code{system.file(package = "audio.tstt", "convert", "convert_whisper.py")}, pass the path to the converted file as \code{x}.
 #' @param x the path to a model in '.tstt' format, an object returned by \code{\link{tstt_download_model}} or a character string with
 #' the name of the model which can be passed on to \code{\link{tstt_download_model}}
 #' @param threads the number of threads to use. Defaults to 1.
@@ -29,11 +29,16 @@
 #'
 #' ## Clean up
 #' file.remove(path$file_model)
+#'
+#' #' ## Load an OpenAI Whisper model
+#' model <- tstt("whisper-tiny", model_dir = tempdir())
+#' model
+#' file.remove(model$file)
 tstt <- function(x = "tiny", threads = 1L, flags = 0L, ...){
   if(inherits(x, "tstt_download")){
     x <- x$file_model
   }
-  if(!file.exists(x)){
+  if(!file.exists(x) || dir.exists(x)){
     dl <- tstt_download_model(x, ...)
     if(dl$download_failed){
       stop(sprintf("Download of tstt model '%s' failed: %s", x, dl$download_message))
@@ -65,8 +70,8 @@ print.tstt <- function(x, ...){
 #' @param chunk logical indicating to split long audio at pauses in chunks of at most \code{chunk_seconds} seconds. Defaults to \code{FALSE}.
 #' @param chunk_seconds the maximum number of seconds of each chunk if \code{chunk} is \code{TRUE}. Defaults to 0 meaning 20 seconds (30 seconds for Cohere and Whisper models).
 #' @param threads the number of threads to use. Defaults to 1.
-#' @param task either 'transcribe' (text in the language of the audio) or 'translate' (translate the speech to English text). Only used by the Whisper models,
-#' English-only Whisper models can not translate. Defaults to 'transcribe'.
+#' @param type either 'transcribe' (text in the language of the audio) or 'translate' (translate the speech to English text). Only used by the Whisper models,
+#' English-only Whisper models can not translate and whisper-large-v3-turbo was not trained to do so. Defaults to 'transcribe'.
 #' @param ... not used
 #' @return an object of class \code{tstt_transcription} which is a list with elements
 #' \itemize{
@@ -110,21 +115,40 @@ print.tstt <- function(x, ...){
 #' trans <- predict(model, newdata = audio, language = "nl", threads = 1)
 #' trans
 #' file.remove(model$file)
+#'
+#' #' ## Transcribe with an OpenAI Whisper model (77MB)
+#' model <- tstt("whisper-base", threads = 1, model_dir = tempdir())
+#' audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
+#' trans <- predict(model, newdata = audio, language = "en")
+#' trans
+#' ## Split the audio at pauses in chunks of at most 5 seconds
+#' trans <- predict(model, newdata = audio, language = "en", chunk = TRUE, chunk_seconds = 5)
+#' trans
+#' ## Detect the language of the audio or provide it
+#' audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
+#' trans <- predict(model, newdata = audio)
+#' trans
+#' trans <- predict(model, newdata = audio, language = "nl", type = "transcribe")
+#' trans
+#' ## Translate the Dutch speech to English text
+#' trans <- predict(model, newdata = audio, language = "nl", type = "translate")
+#' trans
+#' file.remove(model$file)
 predict.tstt <- function(object, newdata, language = "auto", mode = c("verbatim", "clean"),
-                         chunk = FALSE, chunk_seconds = 0, threads = 1L, task = c("transcribe", "translate"), ...){
+                         chunk = FALSE, chunk_seconds = 0, threads = 1L, type = c("transcribe", "translate"), ...){
   stopifnot(inherits(object, "tstt"))
   mode  <- match.arg(mode)
-  task  <- match.arg(task)
+  type  <- match.arg(type)
   start <- Sys.time()
   if(is.character(newdata)){
     stopifnot(length(newdata) == 1, file.exists(newdata))
     out <- tstt_transcribe_file(object$model, path = path.expand(newdata),
-                                language = language, mode = mode, task = task,
+                                language = language, mode = mode, type = type,
                                 chunk = as.logical(chunk), chunk_seconds = as.numeric(chunk_seconds), threads = as.integer(threads))
     out$file <- newdata
   }else if(is.numeric(newdata)){
     out <- tstt_transcribe_samples(object$model, x = newdata,
-                                   language = language, mode = mode, task = task,
+                                   language = language, mode = mode, type = type,
                                    chunk = as.logical(chunk), chunk_seconds = as.numeric(chunk_seconds), threads = as.integer(threads))
   }else{
     stop("newdata should be the path to a 16 kHz WAV file or a numeric vector of 16 kHz audio samples")
@@ -143,17 +167,26 @@ print.tstt_transcription <- function(x, ...){
 }
 
 #' @title Download a pretrained tstt model
-#' @description Download a pretrained tstt model in '.tstt' format from the GitHub releases of \url{https://github.com/spelabs-ai/tstt}.
+#' @description Download a pretrained tstt model in '.tstt' format from the GitHub releases of \url{https://github.com/spelabs-ai/tstt} or,
+#' for the Whisper models, from \url{https://huggingface.co/bnosac/whisper-tstt}.
 #' The following int8 quantized models are available
 #' \itemize{
 #' \item{tiny: English, NVIDIA stt_en_conformer_ctc_small (13M parameters, 14MB)}
 #' \item{accurate: English, NVIDIA parakeet-tdt_ctc-110m (114M parameters, 117MB)}
 #' \item{cohere_nano: multilingual (14 languages), Cohere Transcribe 2 Nano (456M parameters, 446MB)}
+#' \item{whisper-tiny: multilingual (99 languages), OpenAI Whisper tiny (41MB)}
+#' \item{whisper-tiny.en: English, OpenAI Whisper tiny.en (41MB)}
+#' \item{whisper-base: multilingual (99 languages), OpenAI Whisper base (77MB)}
+#' \item{whisper-small: multilingual (99 languages), OpenAI Whisper small (250MB)}
+#' \item{whisper-medium: multilingual (99 languages), OpenAI Whisper medium (777MB)}
+#' \item{whisper-large-v3: multilingual (100 languages), OpenAI Whisper large-v3 (1.6GB)}
+#' \item{whisper-large-v3-turbo: multilingual (100 languages), OpenAI Whisper large-v3-turbo (823MB), not trained to translate}
 #' }
-#' Note that the models have their own license: CC-BY-4.0 for the NVIDIA models, Apache-2.0 for the Cohere model.
+#' Note that the models have their own license: CC-BY-4.0 for the NVIDIA models, Apache-2.0 for the Cohere model and the Whisper models,
+#' except for whisper-large-v3-turbo which has the MIT license.
 #' @param x the name of the model
 #' @param model_dir a path where the model will be downloaded to. Defaults to the environment variable \code{TRANSCRIBE_MODEL_DIR} if it is set, otherwise to the current working directory
-#' @param version the release of tstt from which to download the model. Defaults to 'v0.4.0'
+#' @param version the release of tstt from which to download the model. Defaults to 'v0.4.0'. Not used for the Whisper models
 #' @param overwrite logical indicating to overwrite the file if the file was already downloaded. Defaults to \code{FALSE}.
 #' @param ... not used
 #' @return A data.frame with 1 row and the following columns:
@@ -178,13 +211,19 @@ print.tstt_transcription <- function(x, ...){
 #'
 #' ## Clean up
 #' file.remove(path$file_model)
-tstt_download_model <- function(x = c("tiny", "accurate", "cohere_nano"),
+tstt_download_model <- function(x = c("tiny", "accurate", "cohere_nano",
+                                  "whisper-tiny", "whisper-tiny.en", "whisper-base", "whisper-small",
+                                  "whisper-medium", "whisper-large-v3", "whisper-large-v3-turbo"),
                                 model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
                                 version = "v0.4.0",
                                 overwrite = FALSE,
                                 ...){
   x   <- match.arg(x)
-  url <- sprintf("https://github.com/spelabs-ai/tstt/releases/download/%s/%s.q8.tstt", version, x)
+  if(startsWith(x, "whisper")){
+    url <- sprintf("https://huggingface.co/bnosac/whisper-tstt/resolve/main/0.4.0/%s.q8.tstt", x)
+  }else{
+    url <- sprintf("https://github.com/spelabs-ai/tstt/releases/download/%s/%s.q8.tstt", version, x)
+  }
   if(!dir.exists(model_dir)){
     dir.create(model_dir, recursive = TRUE)
   }

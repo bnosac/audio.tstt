@@ -5,7 +5,9 @@
 \title{Download a pretrained tstt model}
 \usage{
 tstt_download_model(
-  x = c("tiny", "accurate", "cohere_nano"),
+  x = c("tiny", "accurate", "cohere_nano", "whisper-tiny", "whisper-tiny.en",
+    "whisper-base", "whisper-small", "whisper-medium", "whisper-large-v3",
+    "whisper-large-v3-turbo"),
   model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
   version = "v0.4.0",
   overwrite = FALSE,
@@ -17,7 +19,7 @@ tstt_download_model(
 
 \item{model_dir}{a path where the model will be downloaded to. Defaults to the environment variable \code{TRANSCRIBE_MODEL_DIR} if it is set, otherwise to the current working directory}
 
-\item{version}{the release of tstt from which to download the model. Defaults to 'v0.4.0'}
+\item{version}{the release of tstt from which to download the model. Defaults to 'v0.4.0'. Not used for the Whisper models}
 
 \item{overwrite}{logical indicating to overwrite the file if the file was already downloaded. Defaults to \code{FALSE}.}
 
@@ -34,14 +36,23 @@ A data.frame with 1 row and the following columns:
 }
 }
 \description{
-Download a pretrained tstt model in '.tstt' format from the GitHub releases of \url{https://github.com/spelabs-ai/tstt}.
+Download a pretrained tstt model in '.tstt' format from the GitHub releases of \url{https://github.com/spelabs-ai/tstt} or,
+for the Whisper models, from \url{https://huggingface.co/bnosac/whisper-tstt}.
 The following int8 quantized models are available
 \itemize{
 \item{tiny: English, NVIDIA stt_en_conformer_ctc_small (13M parameters, 14MB)}
 \item{accurate: English, NVIDIA parakeet-tdt_ctc-110m (114M parameters, 117MB)}
 \item{cohere_nano: multilingual (14 languages), Cohere Transcribe 2 Nano (456M parameters, 446MB)}
+\item{whisper-tiny: multilingual (99 languages), OpenAI Whisper tiny (41MB)}
+\item{whisper-tiny.en: English, OpenAI Whisper tiny.en (41MB)}
+\item{whisper-base: multilingual (99 languages), OpenAI Whisper base (77MB)}
+\item{whisper-small: multilingual (99 languages), OpenAI Whisper small (250MB)}
+\item{whisper-medium: multilingual (99 languages), OpenAI Whisper medium (777MB)}
+\item{whisper-large-v3: multilingual (100 languages), OpenAI Whisper large-v3 (1.6GB)}
+\item{whisper-large-v3-turbo: multilingual (100 languages), OpenAI Whisper large-v3-turbo (823MB), not trained to translate}
 }
-Note that the models have their own license: CC-BY-4.0 for the NVIDIA models, Apache-2.0 for the Cohere model.
+Note that the models have their own license: CC-BY-4.0 for the NVIDIA models, Apache-2.0 for the Cohere model and the Whisper models,
+except for whisper-large-v3-turbo which has the MIT license.
 }
 \examples{
 path <- tstt_download_model("tiny", model_dir = tempdir())

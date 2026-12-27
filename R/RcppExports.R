@@ -9,11 +9,11 @@ tstt_model_info <- function(model) {
     .Call('_audio_tstt_tstt_model_info', PACKAGE = 'audio.tstt', model)
 }
 
-tstt_transcribe_file <- function(model, path, language = "auto", mode = "verbatim", task = "transcribe", chunk = FALSE, chunk_seconds = 0, threads = 1L) {
-    .Call('_audio_tstt_tstt_transcribe_file', PACKAGE = 'audio.tstt', model, path, language, mode, task, chunk, chunk_seconds, threads)
+tstt_transcribe_file <- function(model, path, language = "auto", mode = "verbatim", type = "transcribe", chunk = FALSE, chunk_seconds = 0, threads = 1L) {
+    .Call('_audio_tstt_tstt_transcribe_file', PACKAGE = 'audio.tstt', model, path, language, mode, type, chunk, chunk_seconds, threads)
 }
 
-tstt_transcribe_samples <- function(model, x, language = "auto", mode = "verbatim", task = "transcribe", chunk = FALSE, chunk_seconds = 0, threads = 1L) {
-    .Call('_audio_tstt_tstt_transcribe_samples', PACKAGE = 'audio.tstt', model, x, language, mode, task, chunk, chunk_seconds, threads)
+tstt_transcribe_samples <- function(model, x, language = "auto", mode = "verbatim", type = "transcribe", chunk = FALSE, chunk_seconds = 0, threads = 1L) {
+    .Call('_audio_tstt_tstt_transcribe_samples', PACKAGE = 'audio.tstt', model, x, language, mode, type, chunk, chunk_seconds, threads)
 }
 

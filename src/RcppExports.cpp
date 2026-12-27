@@ -35,8 +35,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // tstt_transcribe_file
-Rcpp::List tstt_transcribe_file(SEXP model, std::string path, std::string language, std::string mode, std::string task, bool chunk, double chunk_seconds, int threads);
-RcppExport SEXP _audio_tstt_tstt_transcribe_file(SEXP modelSEXP, SEXP pathSEXP, SEXP languageSEXP, SEXP modeSEXP, SEXP taskSEXP, SEXP chunkSEXP, SEXP chunk_secondsSEXP, SEXP threadsSEXP) {
+Rcpp::List tstt_transcribe_file(SEXP model, std::string path, std::string language, std::string mode, std::string type, bool chunk, double chunk_seconds, int threads);
+RcppExport SEXP _audio_tstt_tstt_transcribe_file(SEXP modelSEXP, SEXP pathSEXP, SEXP languageSEXP, SEXP modeSEXP, SEXP typeSEXP, SEXP chunkSEXP, SEXP chunk_secondsSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -44,17 +44,17 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
     Rcpp::traits::input_parameter< std::string >::type language(languageSEXP);
     Rcpp::traits::input_parameter< std::string >::type mode(modeSEXP);
-    Rcpp::traits::input_parameter< std::string >::type task(taskSEXP);
+    Rcpp::traits::input_parameter< std::string >::type type(typeSEXP);
     Rcpp::traits::input_parameter< bool >::type chunk(chunkSEXP);
     Rcpp::traits::input_parameter< double >::type chunk_seconds(chunk_secondsSEXP);
     Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(tstt_transcribe_file(model, path, language, mode, task, chunk, chunk_seconds, threads));
+    rcpp_result_gen = Rcpp::wrap(tstt_transcribe_file(model, path, language, mode, type, chunk, chunk_seconds, threads));
     return rcpp_result_gen;
 END_RCPP
 }
 // tstt_transcribe_samples
-Rcpp::List tstt_transcribe_samples(SEXP model, Rcpp::NumericVector x, std::string language, std::string mode, std::string task, bool chunk, double chunk_seconds, int threads);
-RcppExport SEXP _audio_tstt_tstt_transcribe_samples(SEXP modelSEXP, SEXP xSEXP, SEXP languageSEXP, SEXP modeSEXP, SEXP taskSEXP, SEXP chunkSEXP, SEXP chunk_secondsSEXP, SEXP threadsSEXP) {
+Rcpp::List tstt_transcribe_samples(SEXP model, Rcpp::NumericVector x, std::string language, std::string mode, std::string type, bool chunk, double chunk_seconds, int threads);
+RcppExport SEXP _audio_tstt_tstt_transcribe_samples(SEXP modelSEXP, SEXP xSEXP, SEXP languageSEXP, SEXP modeSEXP, SEXP typeSEXP, SEXP chunkSEXP, SEXP chunk_secondsSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -62,11 +62,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::NumericVector >::type x(xSEXP);
     Rcpp::traits::input_parameter< std::string >::type language(languageSEXP);
     Rcpp::traits::input_parameter< std::string >::type mode(modeSEXP);
-    Rcpp::traits::input_parameter< std::string >::type task(taskSEXP);
+    Rcpp::traits::input_parameter< std::string >::type type(typeSEXP);
     Rcpp::traits::input_parameter< bool >::type chunk(chunkSEXP);
     Rcpp::traits::input_parameter< double >::type chunk_seconds(chunk_secondsSEXP);
     Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(tstt_transcribe_samples(model, x, language, mode, task, chunk, chunk_seconds, threads));
+    rcpp_result_gen = Rcpp::wrap(tstt_transcribe_samples(model, x, language, mode, type, chunk, chunk_seconds, threads));
     return rcpp_result_gen;
 END_RCPP
 }
