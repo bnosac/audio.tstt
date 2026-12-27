@@ -30,7 +30,7 @@
 #' ## Clean up
 #' file.remove(path$file_model)
 #'
-#' #' ## Load an OpenAI Whisper model
+#' ## Load an OpenAI Whisper model
 #' model <- tstt("whisper-tiny", model_dir = tempdir())
 #' model
 #' file.remove(model$file)
@@ -116,7 +116,7 @@ print.tstt <- function(x, ...){
 #' trans
 #' file.remove(model$file)
 #'
-#' #' ## Transcribe with an OpenAI Whisper model (77MB)
+#' ## Transcribe with an OpenAI Whisper model (77MB)
 #' model <- tstt("whisper-base", threads = 1, model_dir = tempdir())
 #' audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
 #' trans <- predict(model, newdata = audio, language = "en")
@@ -167,8 +167,7 @@ print.tstt_transcription <- function(x, ...){
 }
 
 #' @title Download a pretrained tstt model
-#' @description Download a pretrained tstt model in '.tstt' format from the GitHub releases of \url{https://github.com/spelabs-ai/tstt} or,
-#' for the Whisper models, from \url{https://huggingface.co/bnosac/whisper-tstt}.
+#' @description Download a pretrained tstt model in '.tstt' format from \url{https://huggingface.co/bnosac/audio.tstt}.
 #' The following int8 quantized models are available
 #' \itemize{
 #' \item{tiny: English, NVIDIA stt_en_conformer_ctc_small (13M parameters, 14MB)}
@@ -186,7 +185,7 @@ print.tstt_transcription <- function(x, ...){
 #' except for whisper-large-v3-turbo which has the MIT license.
 #' @param x the name of the model
 #' @param model_dir a path where the model will be downloaded to. Defaults to the environment variable \code{TRANSCRIBE_MODEL_DIR} if it is set, otherwise to the current working directory
-#' @param version the release of tstt from which to download the model. Defaults to 'v0.4.0'. Not used for the Whisper models
+#' @param version the version of the models, which is the folder at \url{https://huggingface.co/bnosac/audio.tstt}. Defaults to '0.4.0'
 #' @param overwrite logical indicating to overwrite the file if the file was already downloaded. Defaults to \code{FALSE}.
 #' @param ... not used
 #' @return A data.frame with 1 row and the following columns:
@@ -215,15 +214,12 @@ tstt_download_model <- function(x = c("tiny", "accurate", "cohere_nano",
                                   "whisper-tiny", "whisper-tiny.en", "whisper-base", "whisper-small",
                                   "whisper-medium", "whisper-large-v3", "whisper-large-v3-turbo"),
                                 model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
-                                version = "v0.4.0",
+                                version = "0.4.0",
                                 overwrite = FALSE,
                                 ...){
   x   <- match.arg(x)
-  if(startsWith(x, "whisper")){
-    url <- sprintf("https://huggingface.co/bnosac/whisper-tstt/resolve/main/0.4.0/%s.q8.tstt", x)
-  }else{
-    url <- sprintf("https://github.com/spelabs-ai/tstt/releases/download/%s/%s.q8.tstt", version, x)
-  }
+  folder <- switch(x, tiny = "nemo", accurate = "nemo", cohere_nano = "cohere", "whisper")
+  url    <- sprintf("https://huggingface.co/bnosac/audio.tstt/resolve/main/%s/%s/%s.q8.tstt", version, folder, x)
   if(!dir.exists(model_dir)){
     dir.create(model_dir, recursive = TRUE)
   }

@@ -9,7 +9,7 @@ tstt_download_model(
     "whisper-base", "whisper-small", "whisper-medium", "whisper-large-v3",
     "whisper-large-v3-turbo"),
   model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
-  version = "v0.4.0",
+  version = "0.4.0",
   overwrite = FALSE,
   ...
 )
@@ -19,7 +19,7 @@ tstt_download_model(
 
 \item{model_dir}{a path where the model will be downloaded to. Defaults to the environment variable \code{TRANSCRIBE_MODEL_DIR} if it is set, otherwise to the current working directory}
 
-\item{version}{the release of tstt from which to download the model. Defaults to 'v0.4.0'. Not used for the Whisper models}
+\item{version}{the version of the models, which is the folder at \url{https://huggingface.co/bnosac/audio.tstt}. Defaults to '0.4.0'}
 
 \item{overwrite}{logical indicating to overwrite the file if the file was already downloaded. Defaults to \code{FALSE}.}
 
@@ -36,8 +36,7 @@ A data.frame with 1 row and the following columns:
 }
 }
 \description{
-Download a pretrained tstt model in '.tstt' format from the GitHub releases of \url{https://github.com/spelabs-ai/tstt} or,
-for the Whisper models, from \url{https://huggingface.co/bnosac/whisper-tstt}.
+Download a pretrained tstt model in '.tstt' format from \url{https://huggingface.co/bnosac/audio.tstt}.
 The following int8 quantized models are available
 \itemize{
 \item{tiny: English, NVIDIA stt_en_conformer_ctc_small (13M parameters, 14MB)}

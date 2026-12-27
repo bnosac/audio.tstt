@@ -26,7 +26,7 @@ install.packages("audio.tstt", repos = c("https://bnosac.r-universe.dev", "https
 
 ## Models
 
-Give `tstt` the name of a pretrained model and the model is downloaded (int8 `.tstt` files from the [tstt releases](https://github.com/spelabs-ai/tstt/releases), the Whisper models from [Hugging Face](https://huggingface.co/bnosac/whisper-tstt)).
+Give `tstt` the name of a pretrained model and the model is downloaded (int8 `.tstt` files from [Hugging Face](https://huggingface.co/bnosac/audio.tstt)).
 
 | Name          | Language                  | Based on                                                                                         | Parameters | Size   | License    |
 |---------------|---------------------------|--------------------------------------------------------------------------------------------------|-----------:|-------:|------------|

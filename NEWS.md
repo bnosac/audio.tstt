@@ -6,7 +6,7 @@
   - On macOS arm64 the Whisper encoder uses the Accelerate framework, if tstt finds that it gives exactly the same results as its own kernel
 - predict.tstt gains argument `type`, either 'transcribe' (the default) or 'translate': use `type = "translate"` to translate speech to English with a multilingual Whisper model
 - More examples and unit tests of Whisper: tests on a tiny Whisper model with random weights (inst/tinytest/tinywhisper.q8.tstt) which need no download and tests on the real models
-- tstt_download_model now downloads from tstt release v0.4.0 by default, the models are the same files as the ones of v0.3.0
+- tstt_download_model now downloads all models from https://huggingface.co/bnosac/audio.tstt instead of from the tstt releases on GitHub. The models tiny, accurate and cohere_nano are the same files as before. Argument `version` is the folder at Hugging Face and defaults to '0.4.0'
 - The local change to src/tstt/kernels_x86_vnni.c is no longer needed, all files in src/tstt are again the upstream ones
 
 ## CHANGES IN audio.tstt VERSION 0.2.1
