@@ -70,12 +70,44 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// tstt_detect_file
+Rcpp::List tstt_detect_file(SEXP model, std::string path, bool chunk, double chunk_seconds, int threads);
+RcppExport SEXP _audio_tstt_tstt_detect_file(SEXP modelSEXP, SEXP pathSEXP, SEXP chunkSEXP, SEXP chunk_secondsSEXP, SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type model(modelSEXP);
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< bool >::type chunk(chunkSEXP);
+    Rcpp::traits::input_parameter< double >::type chunk_seconds(chunk_secondsSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(tstt_detect_file(model, path, chunk, chunk_seconds, threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// tstt_detect_samples
+Rcpp::List tstt_detect_samples(SEXP model, Rcpp::NumericVector x, bool chunk, double chunk_seconds, int threads);
+RcppExport SEXP _audio_tstt_tstt_detect_samples(SEXP modelSEXP, SEXP xSEXP, SEXP chunkSEXP, SEXP chunk_secondsSEXP, SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type model(modelSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< bool >::type chunk(chunkSEXP);
+    Rcpp::traits::input_parameter< double >::type chunk_seconds(chunk_secondsSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(tstt_detect_samples(model, x, chunk, chunk_seconds, threads));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_audio_tstt_tstt_load_model", (DL_FUNC) &_audio_tstt_tstt_load_model, 3},
     {"_audio_tstt_tstt_model_info", (DL_FUNC) &_audio_tstt_tstt_model_info, 1},
     {"_audio_tstt_tstt_transcribe_file", (DL_FUNC) &_audio_tstt_tstt_transcribe_file, 8},
     {"_audio_tstt_tstt_transcribe_samples", (DL_FUNC) &_audio_tstt_tstt_transcribe_samples, 8},
+    {"_audio_tstt_tstt_detect_file", (DL_FUNC) &_audio_tstt_tstt_detect_file, 5},
+    {"_audio_tstt_tstt_detect_samples", (DL_FUNC) &_audio_tstt_tstt_detect_samples, 5},
     {NULL, NULL, 0}
 };
 

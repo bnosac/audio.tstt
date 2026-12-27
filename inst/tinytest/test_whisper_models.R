@@ -20,6 +20,12 @@ for(x in c("whisper-base", "whisper-small")){
   ## Dutch speech to English text
   english <- predict(model, newdata = fleurs, language = "nl", type = "translate", threads = 2)
   expect_true(grepl("The first", english$text))
+  ## Only detect the language
+  lang <- predict(model, newdata = jfk, type = "language", threads = 2)
+  expect_identical(lang$language, "en", info = x)
+  expect_equal(nrow(lang$probabilities), 99, info = x)
+  expect_true(lang$probabilities$probability[1] > 0.5, info = x)
+  expect_identical(predict(model, newdata = fleurs, type = "language", threads = 2)$language, "nl", info = x)
   ## In chunks
   trans <- predict(model, newdata = jfk, language = "en", chunk = TRUE, chunk_seconds = 5, threads = 2)
   expect_true(grepl("what you can do for your country", trans$text, ignore.case = TRUE))
@@ -36,6 +42,7 @@ for(x in c("whisper-tiny.en", "whisper-base.en", "whisper-small.en")){
   ## English-only models have no other languages and do not translate
   expect_error(predict(model, newdata = fleurs, language = "nl"), pattern = "Unsupported language", info = x)
   expect_error(predict(model, newdata = fleurs, type = "translate"), pattern = "can not translate", info = x)
+  expect_error(predict(model, newdata = fleurs, type = "language"), pattern = "can not detect the language", info = x)
 }
 
 ## Tiny multilingual model

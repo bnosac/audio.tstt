@@ -96,6 +96,20 @@ int tstt_set_language(tstt_model *m, const char *lang);
 int tstt_set_mode(tstt_model *m, const char *mode);
 int tstt_set_task(tstt_model *m, const char *task);
 
+/* Language detection without transcribing (multilingual Whisper models).
+ * tstt_detect_n_languages: number of languages the model tells apart, 0 if it can not detect the language.
+ * tstt_detect_language_code: ISO code of language i as a NUL-terminated string; 0, or -1 if there is no language i.
+ * tstt_detect_language: probs gets one row per window of tstt_detect_n_languages() probabilities (sum 1, in the order of
+ *   the codes), start / len the samples of that window, in chronological order. max_windows = 1: only the first window
+ *   (30 s) of the audio is used. Otherwise the audio is split as in tstt_transcribe_chunked(max_chunk_s); a chunk is
+ *   never shorter than 1 s, except for the last one, so n_samples / 16000 + 2 windows are always enough.
+ * Uses the default state and keeps its language setting. Returns the number of windows (0: audio under 25 ms), or -1 on
+ * error: no language detection, bad arguments, NaN/Inf samples, more than max_windows windows or out of memory. */
+int tstt_detect_n_languages(const tstt_model *m);
+int tstt_detect_language_code(const tstt_model *m, int i, char code[8]);
+int tstt_detect_language(tstt_model *m, const float *audio, int n_samples, float max_chunk_s, int max_windows, int *start,
+                         int *len, float *probs);
+
 /* Debug: if set, intermediate activations are written as raw float32 files into this directory
  * (mel.f32 [T][80], sub.f32 [T'][d], l00..lNN.f32 [T'][d], logits.f32 [T'][V+1]). */
 void tstt_set_dump_dir(tstt_model *m, const char *dir);

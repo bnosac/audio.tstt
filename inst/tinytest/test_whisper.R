@@ -42,6 +42,51 @@ expect_identical(predict(model, newdata = audio)$text, trans$text)
 expect_identical(predict(model, newdata = audio, type = "transcribe")$text, trans$text)
 expect_error(predict(model, newdata = audio, type = "summarise"))
 
+## Language detection: all languages of the model with their probability, the most probable one first
+lang <- predict(model, newdata = audio, type = "language")
+expect_inherits(lang, "tstt_language")
+expect_true(lang$language %in% c("en", "ja"))
+expect_equal(lang$duration, 11, tolerance = 0.1)
+expect_identical(names(lang$probabilities), c("chunk", "start", "end", "language", "probability"))
+expect_identical(sort(lang$probabilities$language), c("en", "ja"))
+expect_identical(lang$probabilities$language[1], lang$language)
+expect_equal(sum(lang$probabilities$probability), 1, tolerance = 1e-5)
+expect_false(is.unsorted(-lang$probabilities$probability))
+expect_stdout(print(lang), pattern = "language detection")
+## Without chunk only the first window (2 seconds) is used
+expect_identical(unique(lang$probabilities$end), 2)
+expect_identical(predict(model, newdata = samples[1:32000], type = "language")$probabilities, lang$probabilities)
+expect_identical(predict(model, newdata = samples, type = "language")$probabilities, lang$probabilities)
+expect_identical(predict(model, newdata = audio, type = "language", threads = 2)$probabilities, lang$probabilities)
+## Transcribing with the detected language gives the same transcript as with automatic detection
+expect_identical(predict(model, newdata = samples[1:32000], language = lang$language)$text, predict(model, newdata = samples[1:32000])$text)
+## In chunks: these are in order, without gaps, and give the same result as detecting the language of that part of the audio
+chunks <- predict(model, newdata = audio, type = "language", chunk = TRUE)
+parts  <- chunks$probabilities[!duplicated(chunks$probabilities$chunk), ]
+expect_true(nrow(parts) > 5)
+expect_identical(parts$language, chunks$language)
+expect_equal(parts$start, c(0, parts$end[-nrow(parts)]))
+expect_equal(parts$end[nrow(parts)], chunks$duration)
+expect_equal(as.numeric(tapply(chunks$probabilities$probability, chunks$probabilities$chunk, sum)), rep(1, nrow(parts)), tolerance = 1e-5)
+for(i in seq_len(nrow(parts))){
+  part <- predict(model, newdata = samples[(round(parts$start[i] * 16000) + 1):round(parts$end[i] * 16000)], type = "language")
+  expect_equal(part$probabilities$probability, chunks$probabilities$probability[chunks$probabilities$chunk == i], tolerance = 1e-5)
+}
+expect_identical(predict(model, newdata = audio, type = "language", chunk = TRUE, threads = 2)$probabilities, chunks$probabilities)
+## Detecting the language does not change later transcriptions
+expect_identical(predict(model, newdata = audio)$text, trans$text)
+## No audio or less than 25 ms has no language, missing values are an error
+for(x in list(numeric(0), rep(0, 100))){
+  for(chunk in c(FALSE, TRUE)){
+    empty <- predict(model, newdata = x, type = "language", chunk = chunk)
+    expect_identical(empty$language, NA_character_)
+    expect_equal(nrow(empty$probabilities), 0)
+  }
+}
+expect_error(predict(model, newdata = c(NA, rep(0, 16000)), type = "language"), pattern = "Language detection failed")
+expect_error(predict(model, newdata = "does-not-exist.wav", type = "language"))
+expect_error(predict(model, newdata = TRUE, type = "language"), pattern = "newdata should be")
+
 ## The mode is only used by Cohere models
 expect_identical(predict(model, newdata = audio, mode = "clean")$text, trans$text)
 

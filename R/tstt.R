@@ -71,7 +71,10 @@ print.tstt <- function(x, ...){
 #' @param chunk_seconds the maximum number of seconds of each chunk if \code{chunk} is \code{TRUE}. Defaults to 0 meaning 20 seconds (30 seconds for Cohere and Whisper models).
 #' @param threads the number of threads to use. Defaults to 1.
 #' @param type either 'transcribe' (text in the language of the audio) or 'translate' (translate the speech to English text). Only used by the Whisper models,
-#' English-only Whisper models can not translate and whisper-large-v3-turbo was not trained to do so. Defaults to 'transcribe'.
+#' English-only Whisper models can not translate and whisper-large-v3-turbo was not trained to do so. Defaults to 'transcribe'.\cr
+#' Use 'language' to only detect the language of the audio, without transcribing it. This requires a multilingual Whisper model and does not use
+#' the arguments \code{language} and \code{mode}. The language is detected on the first 30 seconds of the audio or,
+#' if \code{chunk} is \code{TRUE}, on each chunk. Detection is less reliable on chunks of only a few seconds.
 #' @param ... not used
 #' @return an object of class \code{tstt_transcription} which is a list with elements
 #' \itemize{
@@ -79,6 +82,12 @@ print.tstt <- function(x, ...){
 #' \item{n_samples: the number of audio samples}
 #' \item{duration: the duration of the audio in seconds}
 #' \item{timing: a list with elements start, end and duration indicating how long the transcription took}
+#' }
+#' For \code{type = "language"}, an object of class \code{tstt_language} which is a list with elements n_samples, duration and timing as above and
+#' \itemize{
+#' \item{language: the code of the most probable language, one for each chunk if \code{chunk} is \code{TRUE}. \code{NA} if there is less than 25 milliseconds of audio}
+#' \item{probabilities: a data.frame with columns chunk, start, end (the part of the audio in seconds), language and probability,
+#' with for each chunk all languages of the model, the most probable one first}
 #' }
 #' @export
 #' @seealso \code{\link{tstt}}
@@ -133,12 +142,22 @@ print.tstt <- function(x, ...){
 #' ## Translate the Dutch speech to English text
 #' trans <- predict(model, newdata = audio, language = "nl", type = "translate")
 #' trans
+#' ## Only detect the language, on the first 30 seconds or on each chunk
+#' lang <- predict(model, newdata = audio, type = "language")
+#' lang
+#' lang$language
+#' head(lang$probabilities)
+#' lang <- predict(model, newdata = audio, type = "language", chunk = TRUE)
+#' lang$language
 #' file.remove(model$file)
 predict.tstt <- function(object, newdata, language = "auto", mode = c("verbatim", "clean"),
-                         chunk = FALSE, chunk_seconds = 0, threads = 1L, type = c("transcribe", "translate"), ...){
+                         chunk = FALSE, chunk_seconds = 0, threads = 1L, type = c("transcribe", "translate", "language"), ...){
   stopifnot(inherits(object, "tstt"))
   mode  <- match.arg(mode)
   type  <- match.arg(type)
+  if(type == "language"){
+    return(tstt_detect(object, newdata, chunk = chunk, chunk_seconds = chunk_seconds, threads = threads))
+  }
   start <- Sys.time()
   if(is.character(newdata)){
     stopifnot(length(newdata) == 1, file.exists(newdata))
@@ -157,6 +176,54 @@ predict.tstt <- function(object, newdata, language = "auto", mode = c("verbatim"
   out$timing <- list(start = start, end = end, duration = difftime(end, start, units = "secs"))
   class(out) <- "tstt_transcription"
   out
+}
+
+tstt_detect <- function(object, newdata, chunk = FALSE, chunk_seconds = 0, threads = 1L){
+  start <- Sys.time()
+  if(is.character(newdata)){
+    stopifnot(length(newdata) == 1, file.exists(newdata))
+    detected <- tstt_detect_file(object$model, path = path.expand(newdata),
+                                 chunk = as.logical(chunk), chunk_seconds = as.numeric(chunk_seconds), threads = as.integer(threads))
+  }else if(is.numeric(newdata)){
+    detected <- tstt_detect_samples(object$model, x = newdata,
+                                    chunk = as.logical(chunk), chunk_seconds = as.numeric(chunk_seconds), threads = as.integer(threads))
+  }else{
+    stop("newdata should be the path to a 16 kHz WAV file or a numeric vector of 16 kHz audio samples")
+  }
+  end <- Sys.time()
+  n_chunks      <- length(detected$start)
+  n_languages   <- length(detected$languages)
+  probabilities <- data.frame(chunk       = rep(seq_len(n_chunks), each = n_languages),
+                              start       = rep(detected$start, each = n_languages),
+                              end         = rep(detected$end, each = n_languages),
+                              language    = rep(detected$languages, times = n_chunks),
+                              probability = as.numeric(detected$probabilities),
+                              stringsAsFactors = FALSE)
+  probabilities <- probabilities[order(probabilities$chunk, -probabilities$probability), ]
+  rownames(probabilities) <- NULL
+  language <- probabilities$language[!duplicated(probabilities$chunk)]
+  out <- list(language      = if(n_chunks == 0) NA_character_ else language,
+              probabilities = probabilities,
+              n_samples     = detected$n_samples,
+              duration      = detected$duration)
+  if(is.character(newdata)){
+    out$file <- newdata
+  }
+  out$timing <- list(start = start, end = end, duration = difftime(end, start, units = "secs"))
+  class(out) <- "tstt_language"
+  out
+}
+
+#' @export
+print.tstt_language <- function(x, ...){
+  cat(sprintf("tstt language detection of %.1f seconds of audio (took %.2f seconds)", x$duration, as.numeric(x$timing$duration)), sep = "\n")
+  top <- x$probabilities[!duplicated(x$probabilities$chunk), ]
+  if(nrow(top) == 0){
+    cat("no language detected, there is not enough audio", sep = "\n")
+  }else{
+    cat(sprintf("  - %.1f-%.1f seconds: %s (probability %.2f)", top$start, top$end, top$language, top$probability), sep = "\n")
+  }
+  invisible(x)
 }
 
 #' @export
