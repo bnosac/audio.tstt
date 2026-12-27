@@ -1,6 +1,3 @@
-if(!at_home()){
-  exit_file("Only run at home as this downloads models")
-}
 library(audio.tstt)
 ## Models which are already in TRANSCRIBE_MODEL_DIR are used, otherwise they are downloaded
 model_dir <- Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = tempdir())
