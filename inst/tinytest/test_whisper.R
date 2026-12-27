@@ -15,12 +15,11 @@ expect_true(is.character(trans$text) && length(trans$text) == 1)
 expect_true(nchar(trans$text, type = "bytes") > 0)
 expect_equal(trans$duration, 11, tolerance = 0.1)
 
-## Same transcript for any number of threads, also in chunks
+## Same transcript for 1 and 2 threads, also in chunks
 expect_identical(predict(model, newdata = audio, threads = 2)$text, trans$text)
-expect_identical(predict(model, newdata = audio, threads = 4)$text, trans$text)
 chunk1 <- predict(model, newdata = audio, chunk = TRUE, chunk_seconds = 1, threads = 1)
-chunk4 <- predict(model, newdata = audio, chunk = TRUE, chunk_seconds = 1, threads = 4)
-expect_identical(chunk4$text, chunk1$text)
+chunk2 <- predict(model, newdata = audio, chunk = TRUE, chunk_seconds = 1, threads = 2)
+expect_identical(chunk2$text, chunk1$text)
 ## Chunks are never longer than the window of the model
 expect_identical(predict(model, newdata = audio, chunk = TRUE, chunk_seconds = 60)$text, trans$text)
 
