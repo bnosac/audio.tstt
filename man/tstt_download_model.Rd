@@ -5,12 +5,12 @@
 \title{Download a pretrained tstt model}
 \usage{
 tstt_download_model(
-  x = c("tiny", "accurate", "cohere_nano", "whisper-tiny", "whisper-tiny.en",
-    "whisper-base", "whisper-base.en", "whisper-small", "whisper-small.en",
-    "whisper-medium", "whisper-medium.en", "whisper-large-v1", "whisper-large-v2",
-    "whisper-large-v3", "whisper-large-v3-turbo"),
+  x = c("tiny", "accurate", "parakeet-tdt-0.6b-v2", "parakeet-tdt-0.6b-v3",
+    "cohere_nano", "whisper-tiny", "whisper-tiny.en", "whisper-base", "whisper-base.en",
+    "whisper-small", "whisper-small.en", "whisper-medium", "whisper-medium.en",
+    "whisper-large-v1", "whisper-large-v2", "whisper-large-v3", "whisper-large-v3-turbo"),
   model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
-  version = "0.4.0",
+  version = "0.5.0",
   overwrite = FALSE,
   ...
 )
@@ -20,7 +20,7 @@ tstt_download_model(
 
 \item{model_dir}{a path where the model will be downloaded to. Defaults to the environment variable \code{TRANSCRIBE_MODEL_DIR} if it is set, otherwise to the current working directory}
 
-\item{version}{the version of the models, which is the folder at \url{https://huggingface.co/bnosac/audio.tstt}. Defaults to '0.4.0'}
+\item{version}{the version of the models, which is the folder at \url{https://huggingface.co/bnosac/audio.tstt}. Defaults to '0.5.0'}
 
 \item{overwrite}{logical indicating to overwrite the file if the file was already downloaded. Defaults to \code{FALSE}.}
 
@@ -42,6 +42,8 @@ The following int8 quantized models are available
 \itemize{
 \item{tiny: English, NVIDIA stt_en_conformer_ctc_small (13M parameters, 14MB)}
 \item{accurate: English, NVIDIA parakeet-tdt_ctc-110m (114M parameters, 117MB)}
+\item{parakeet-tdt-0.6b-v2: English, NVIDIA Parakeet TDT 0.6B v2 (623MB)}
+\item{parakeet-tdt-0.6b-v3: multilingual (25 European languages), NVIDIA Parakeet TDT 0.6B v3 (646MB)}
 \item{cohere_nano: multilingual (14 languages), Cohere Transcribe 2 Nano (456M parameters, 446MB)}
 \item{whisper-tiny: multilingual (99 languages), OpenAI Whisper tiny (41MB)}
 \item{whisper-tiny.en: English, OpenAI Whisper tiny.en (41MB)}
