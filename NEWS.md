@@ -1,3 +1,13 @@
+## CHANGES IN audio.tstt VERSION 0.5.0
+
+- Update tstt to release v0.5.0, commit 25a4f66 (Dec 27 2026)
+  - Support for the NVIDIA Parakeet TDT 0.6B models: parakeet-tdt-0.6b-v2 (English) and parakeet-tdt-0.6b-v3 (25 European languages, detected automatically). These can be downloaded by name, e.g. `tstt("parakeet-tdt-0.6b-v3")`
+  - A transcript which does not fit in the output buffer now ends on a whole UTF-8 character for every model
+- tstt_download_model now downloads from folder 0.5.0 at https://huggingface.co/bnosac/audio.tstt. The other models are the same files as in folder 0.4.0
+- inst/convert: added convert.py (NVIDIA NeMo models) and tstt_io.py, which all conversion scripts now need
+- Unit tests of Parakeet TDT 0.6B: on a tiny model with random weights (inst/tinytest/tinyparakeet.q8.tstt) which need no download and on the real models
+- Unit tests use at most 2 threads and the smaller Whisper models and the Parakeet TDT 0.6B models are also tested when not at home
+
 ## CHANGES IN audio.tstt VERSION 0.4.0
 
 - Update tstt to release v0.4.0, commit 5eed51e4e6d3b7278af74605c788ce6fa3137336 (Sat Dec 26 2026). The version number of the R package now follows the one of tstt

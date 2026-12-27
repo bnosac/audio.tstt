@@ -7,7 +7,7 @@ This repository contains an R package which is an Rcpp wrapper around the tstt l
 <img src="tools/logo-audio-tstt-x100.png" align="left" alt="audio.tstt logo" style="margin-right: 15px"/>
 
 - :microphone: Transcribe 16 kHz WAV files or numeric audio vectors, fully offline
-- :globe_with_meridians: English models from NVIDIA NeMo (Conformer-CTC and FastConformer TDT/CTC), plus the multilingual **Cohere Transcribe 2** model (14 languages) and **OpenAI Whisper** models (99 languages)
+- :globe_with_meridians: English models from NVIDIA NeMo (Conformer-CTC and FastConformer TDT/CTC), **Parakeet TDT 0.6B** (v2 English, v3 25 European languages), plus the multilingual **Cohere Transcribe 2** model (14 languages) and **OpenAI Whisper** models (99 languages)
 - :zap: Fast on a normal CPU: tstt checks your CPU when it loads and uses its fastest instructions (AVX2, AVX-VNNI, AVX-512, NEON, ARMv8.2 dotprod/fp16)
 - :package: No system dependencies: tstt is plain C99 and is compiled with the package
 
@@ -32,6 +32,8 @@ Give `tstt` the name of a pretrained model and the model is downloaded (int8 `.t
 |---------------|---------------------------|--------------------------------------------------------------------------------------------------|-----------:|-------:|------------|
 | `tiny`        | English                   | [nvidia/stt_en_conformer_ctc_small](https://huggingface.co/nvidia/stt_en_conformer_ctc_small)    | 13M        | 14 MB  | CC-BY-4.0  |
 | `accurate`    | English                   | [nvidia/parakeet-tdt_ctc-110m](https://huggingface.co/nvidia/parakeet-tdt_ctc-110m)              | 114M       | 117 MB | CC-BY-4.0  |
+| `parakeet-tdt-0.6b-v2` | English | [nvidia/parakeet-tdt-0.6b-v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) | 600M | 623 MB | CC-BY-4.0 |
+| `parakeet-tdt-0.6b-v3` | Multilingual (25 European languages) | [nvidia/parakeet-tdt-0.6b-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) | 600M | 646 MB | CC-BY-4.0 |
 | `cohere_nano` | Multilingual (14 languages) | [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 456M | 446 MB | Apache-2.0 |
 | `whisper-tiny` | Multilingual (99 languages) | [openai/whisper-tiny](https://huggingface.co/openai/whisper-tiny) | 38M | 41 MB | Apache-2.0 |
 | `whisper-tiny.en` | English | [openai/whisper-tiny.en](https://huggingface.co/openai/whisper-tiny.en) | 38M | 41 MB | Apache-2.0 |
@@ -46,7 +48,7 @@ Give `tstt` the name of a pretrained model and the model is downloaded (int8 `.t
 | `whisper-large-v3` | Multilingual (100 languages) | [openai/whisper-large-v3](https://huggingface.co/openai/whisper-large-v3) | 1544M | 1.6 GB | Apache-2.0 |
 | `whisper-large-v3-turbo` | Multilingual (100 languages) | [openai/whisper-large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 809M | 823 MB | MIT |
 
-The NVIDIA models `tiny` and `accurate` return lowercase text without punctuation. The Cohere and Whisper models return punctuated text.
+The model `tiny` returns lowercase text without punctuation. The other models return punctuated text.
 
 ```r
 library(audio.tstt)
@@ -101,6 +103,23 @@ trans <- predict(model, newdata = "example.wav", language = "en", chunk = TRUE, 
 The English-only models (`.en`) only do English and can not translate. `whisper-large-v3-turbo` was not trained to translate either: it returns text in the language of the audio. Use `whisper-medium` or `whisper-large-v3` for the best translations.
 
 All models of OpenAI in the table are already converted. Other Whisper models with the same architecture on Hugging Face, e.g. finetuned ones, can be converted with the Python scripts in the package, see [inst/convert/README.md](inst/convert/README.md).
+
+### Parakeet TDT 0.6B models
+
+NVIDIA [parakeet-tdt-0.6b-v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) (English) and [parakeet-tdt-0.6b-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) (25 European languages, detected automatically) return punctuated text.
+
+```r
+model <- tstt("parakeet-tdt-0.6b-v3", threads = 4)
+audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
+trans <- predict(model, newdata = audio, threads = 4)
+trans$text
+```
+
+```
+De eerste Kersenbloesemfeesten van Japan werden georganiseerd door de keizer en waren alleen bedoeld voor hemzelf en andere aristokraten aan het keizerlijke hof.
+```
+
+These models do not use the arguments `language` and `type`.
 
 ## Example
 
@@ -221,7 +240,7 @@ trans <- predict(model, newdata = "output.wav")
 ## Licenses
 
 - The R package and the tstt code are MIT licensed, see LICENSE.note
-- The models have their own license: CC-BY-4.0 for the NVIDIA models (`tiny`, `accurate`), Apache-2.0 for the Cohere model (`cohere_nano`) and the Whisper models (all `whisper-*` models except `whisper-large-v3-turbo`), MIT for `whisper-large-v3-turbo`
+- The models have their own license: CC-BY-4.0 for the NVIDIA models (`tiny`, `accurate`, `parakeet-tdt-0.6b-v2`, `parakeet-tdt-0.6b-v3`), Apache-2.0 for the Cohere model (`cohere_nano`) and the Whisper models (all `whisper-*` models except `whisper-large-v3-turbo`), MIT for `whisper-large-v3-turbo`
 
 ## Support in text mining
 

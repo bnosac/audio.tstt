@@ -3,7 +3,7 @@ This R package is distributed under the MIT license: https://opensource.org/lice
 The package also includes 3rd party open source software components. 
 The following is a list of these components. The full copies of the license agreements of these components are included below.
 
-- tstt (all code under src/tstt, the scripts in inst/convert and the test model inst/tinytest/tinywhisper.q8.tstt generated with tests/mk_tiny_model.py of tstt, as retrieved from https://github.com/spelabs-ai/tstt): MIT License
+- tstt (all code under src/tstt, the scripts in inst/convert and the test models inst/tinytest/tinywhisper.q8.tstt and inst/tinytest/tinyparakeet.q8.tstt generated with tests/mk_tiny_model.py of tstt, as retrieved from https://github.com/spelabs-ai/tstt): MIT License
 
 MIT License
 
@@ -33,7 +33,7 @@ SOFTWARE.
   (https://huggingface.co/datasets/google/fleurs, Conneau et al. 2022, arXiv:2205.12446), CC-BY-4.0 License
 
 - Models which can be downloaded with tstt_download_model are not part of this package and have their own license:
-  - tiny (nvidia/stt_en_conformer_ctc_small) and accurate (nvidia/parakeet-tdt_ctc-110m): CC-BY-4.0
+  - tiny (nvidia/stt_en_conformer_ctc_small), accurate (nvidia/parakeet-tdt_ctc-110m), parakeet-tdt-0.6b-v2 and parakeet-tdt-0.6b-v3 (nvidia/parakeet-tdt-0.6b-*): CC-BY-4.0
   - cohere_nano (CohereLabs/cohere-transcribe-2.0-nano): Apache-2.0
   - whisper-tiny, whisper-base, whisper-small, whisper-medium, whisper-large-v1 (openai/whisper-large), whisper-large-v2, whisper-large-v3
     and the English-only whisper-tiny.en, whisper-base.en, whisper-small.en, whisper-medium.en (openai/whisper-*): Apache-2.0

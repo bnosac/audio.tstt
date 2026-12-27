@@ -1,8 +1,8 @@
 #' @title Automatic Speech Recognition using tstt
 #' @description Load a 'tstt' speech-to-text model.
 #' Models are files in the '.tstt' format, which can be downloaded with \code{\link{tstt_download_model}}.
-#' Other OpenAI Whisper models can be converted from Hugging Face to the '.tstt' format with the Python script
-#' \code{system.file(package = "audio.tstt", "convert", "convert_whisper.py")}, pass the path to the converted file as \code{x}.
+#' Other OpenAI Whisper and NVIDIA NeMo models can be converted from Hugging Face to the '.tstt' format with the
+#' Python scripts in \code{system.file(package = "audio.tstt", "convert")}, pass the path to the converted file as \code{x}.
 #' @param x the path to a model in '.tstt' format, an object returned by \code{\link{tstt_download_model}} or a character string with
 #' the name of the model which can be passed on to \code{\link{tstt_download_model}}
 #' @param threads the number of threads to use. Defaults to 1.
@@ -172,6 +172,8 @@ print.tstt_transcription <- function(x, ...){
 #' \itemize{
 #' \item{tiny: English, NVIDIA stt_en_conformer_ctc_small (13M parameters, 14MB)}
 #' \item{accurate: English, NVIDIA parakeet-tdt_ctc-110m (114M parameters, 117MB)}
+#' \item{parakeet-tdt-0.6b-v2: English, NVIDIA Parakeet TDT 0.6B v2 (623MB)}
+#' \item{parakeet-tdt-0.6b-v3: multilingual (25 European languages), NVIDIA Parakeet TDT 0.6B v3 (646MB)}
 #' \item{cohere_nano: multilingual (14 languages), Cohere Transcribe 2 Nano (456M parameters, 446MB)}
 #' \item{whisper-tiny: multilingual (99 languages), OpenAI Whisper tiny (41MB)}
 #' \item{whisper-tiny.en: English, OpenAI Whisper tiny.en (41MB)}
@@ -190,7 +192,7 @@ print.tstt_transcription <- function(x, ...){
 #' except for whisper-large-v3-turbo which has the MIT license.
 #' @param x the name of the model
 #' @param model_dir a path where the model will be downloaded to. Defaults to the environment variable \code{TRANSCRIBE_MODEL_DIR} if it is set, otherwise to the current working directory
-#' @param version the version of the models, which is the folder at \url{https://huggingface.co/bnosac/audio.tstt}. Defaults to '0.4.0'
+#' @param version the version of the models, which is the folder at \url{https://huggingface.co/bnosac/audio.tstt}. Defaults to '0.5.0'
 #' @param overwrite logical indicating to overwrite the file if the file was already downloaded. Defaults to \code{FALSE}.
 #' @param ... not used
 #' @return A data.frame with 1 row and the following columns:
@@ -215,16 +217,16 @@ print.tstt_transcription <- function(x, ...){
 #'
 #' ## Clean up
 #' file.remove(path$file_model)
-tstt_download_model <- function(x = c("tiny", "accurate", "cohere_nano",
+tstt_download_model <- function(x = c("tiny", "accurate", "parakeet-tdt-0.6b-v2", "parakeet-tdt-0.6b-v3", "cohere_nano",
                                   "whisper-tiny", "whisper-tiny.en", "whisper-base", "whisper-base.en",
                                   "whisper-small", "whisper-small.en", "whisper-medium", "whisper-medium.en",
                                   "whisper-large-v1", "whisper-large-v2", "whisper-large-v3", "whisper-large-v3-turbo"),
                                 model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
-                                version = "0.4.0",
+                                version = "0.5.0",
                                 overwrite = FALSE,
                                 ...){
   x   <- match.arg(x)
-  folder <- switch(x, tiny = "nemo", accurate = "nemo", cohere_nano = "cohere", "whisper")
+  folder <- switch(x, tiny = , accurate = , "parakeet-tdt-0.6b-v2" = , "parakeet-tdt-0.6b-v3" = "nemo", cohere_nano = "cohere", "whisper")
   url    <- sprintf("https://huggingface.co/bnosac/audio.tstt/resolve/main/%s/%s/%s.q8.tstt", version, folder, x)
   if(!dir.exists(model_dir)){
     dir.create(model_dir, recursive = TRUE)

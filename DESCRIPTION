@@ -1,7 +1,7 @@
 Package: audio.tstt
 Type: Package
 Title: Transcribe Audio Files using the 'tstt' Speech-to-Text Engine
-Version: 0.4.0
+Version: 0.5.0
 Maintainer: Jan Wijffels <jwijffels@bnosac.be>
 Authors@R: c(
     person('Jan', 'Wijffels', role = c('aut', 'cre', 'cph'), email = 'jwijffels@bnosac.be', comment = "R wrapper"),
@@ -9,7 +9,7 @@ Authors@R: c(
     person('BNOSAC', role = 'cph', comment = "R wrapper"))
 Description: Offline Automatic Speech Recognition on 16-bit WAV files using the 'tstt' engine.
     The package is an "Rcpp" wrapper around the dependency-free C99 implementation provided at <https://github.com/spelabs-ai/tstt>
-    which runs 'NVIDIA NeMo' Conformer-CTC and FastConformer hybrid TDT/CTC models as well as the multilingual 'Cohere Transcribe 2' and 'OpenAI Whisper' models.
+    which runs 'NVIDIA NeMo' Conformer-CTC and FastConformer TDT and hybrid TDT/CTC models ('Parakeet') as well as the multilingual 'Cohere Transcribe 2' and 'OpenAI Whisper' models.
 License: MIT + file LICENSE
 URL: https://github.com/bnosac/audio.tstt
 Encoding: UTF-8
