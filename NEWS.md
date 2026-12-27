@@ -5,8 +5,8 @@
   - A transcript which does not fit in the output buffer now ends on a whole UTF-8 character for every model
 - tstt_download_model now downloads from folder 0.5.0 at https://huggingface.co/bnosac/audio.tstt. The other models are the same files as in folder 0.4.0
 - inst/convert: added convert.py (NVIDIA NeMo models) and tstt_io.py, which all conversion scripts now need
-- Unit tests of Parakeet TDT 0.6B: on a tiny model with random weights (inst/tinytest/tinyparakeet.q8.tstt) which need no download and, at home, on the real models
-- Unit tests use at most 2 threads and the smaller Whisper models are also tested when not at home
+- Unit tests of Parakeet TDT 0.6B: on a tiny model with random weights (inst/tinytest/tinyparakeet.q8.tstt) which need no download and on the real models
+- Unit tests use at most 2 threads and the smaller Whisper models and the Parakeet TDT 0.6B models are also tested when not at home
 
 ## CHANGES IN audio.tstt VERSION 0.4.0
 
