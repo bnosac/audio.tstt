@@ -35,6 +35,11 @@ trans   <- predict(model, newdata = samples, threads = 2)
 expect_identical(trans$text, trans1$text)
 expect_equal(trans$n_samples, length(samples))
 
+## The task is only used by Whisper models
+trans   <- predict(model, newdata = audio, task = "translate")
+expect_identical(trans$text, trans1$text)
+expect_error(predict(model, newdata = audio, task = "unknown"))
+
 ## Errors
 expect_error(predict(model, newdata = tempfile(fileext = ".wav")))
 expect_error(predict(model, newdata = list(1, 2)))

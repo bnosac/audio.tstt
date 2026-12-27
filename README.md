@@ -7,8 +7,8 @@ This repository contains an R package which is an Rcpp wrapper around the tstt l
 <img src="tools/logo-audio-tstt-x100.png" align="left" alt="audio.tstt logo" style="margin-right: 15px"/>
 
 - :microphone: Transcribe 16 kHz WAV files or numeric audio vectors, fully offline
-- :globe_with_meridians: English models from NVIDIA NeMo (Conformer-CTC and FastConformer TDT/CTC), plus the multilingual **Cohere Transcribe 2** model (14 languages)
-- :zap: Fast on a normal CPU: tstt checks your CPU when it loads and uses its fastest instructions (AVX2, AVX-VNNI, NEON, ARMv8.2 dotprod/fp16)
+- :globe_with_meridians: English models from NVIDIA NeMo (Conformer-CTC and FastConformer TDT/CTC), plus the multilingual **Cohere Transcribe 2** model (14 languages) and **OpenAI Whisper** models (99 languages)
+- :zap: Fast on a normal CPU: tstt checks your CPU when it loads and uses its fastest instructions (AVX2, AVX-VNNI, AVX-512, NEON, ARMv8.2 dotprod/fp16)
 - :package: No system dependencies: tstt is plain C99 and is compiled with the package
 
 <br clear="left"/>
@@ -45,6 +45,24 @@ model <- tstt("cohere_nano", threads = 4)
 ## or download the model first and give its path
 path  <- tstt_download_model("tiny", model_dir = getwd())
 model <- tstt(path)
+```
+
+### Whisper models
+
+OpenAI Whisper models (tiny, base, small, medium, large-v3, large-v3-turbo and the English-only `.en` models) work as well.
+They are not part of the tstt releases, so convert them once from Hugging Face with the Python script of [tstt](https://github.com/spelabs-ai/tstt/blob/v0.4.0/docs/MODELS.md) (needs numpy and torch)
+
+```sh
+git clone --branch v0.4.0 https://github.com/spelabs-ai/tstt
+git clone https://huggingface.co/openai/whisper-base   # needs git lfs
+python tstt/tools/convert_whisper.py whisper-base whisper-base.q8.tstt --quant q8 --rowsums
+```
+
+```r
+model <- tstt("whisper-base.q8.tstt", threads = 4)
+trans <- predict(model, newdata = "example.wav", language = "en", chunk = TRUE, threads = 4)
+## Translate speech in any language to English
+trans <- predict(model, newdata = "example.wav", task = "translate", chunk = TRUE, threads = 4)
 ```
 
 ## Example
@@ -166,7 +184,7 @@ trans <- predict(model, newdata = "output.wav")
 ## Licenses
 
 - The R package and the tstt code are MIT licensed, see LICENSE.note
-- The models have their own license: CC-BY-4.0 for the NVIDIA models (`tiny`, `accurate`), Apache-2.0 for the Cohere model (`cohere_nano`)
+- The models have their own license: CC-BY-4.0 for the NVIDIA models (`tiny`, `accurate`), Apache-2.0 for the Cohere model (`cohere_nano`), MIT for the OpenAI Whisper models
 
 ## Support in text mining
 

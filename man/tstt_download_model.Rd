@@ -7,7 +7,7 @@
 tstt_download_model(
   x = c("tiny", "accurate", "cohere_nano"),
   model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
-  version = "v0.3.0",
+  version = "v0.4.0",
   overwrite = FALSE,
   ...
 )
@@ -17,7 +17,7 @@ tstt_download_model(
 
 \item{model_dir}{a path where the model will be downloaded to. Defaults to the environment variable \code{TRANSCRIBE_MODEL_DIR} if it is set, otherwise to the current working directory}
 
-\item{version}{the release of tstt from which to download the model. Defaults to 'v0.3.0'}
+\item{version}{the release of tstt from which to download the model. Defaults to 'v0.4.0'}
 
 \item{overwrite}{logical indicating to overwrite the file if the file was already downloaded. Defaults to \code{FALSE}.}
 

@@ -12,6 +12,7 @@
   chunk = FALSE,
   chunk_seconds = 0,
   threads = 1L,
+  task = c("transcribe", "translate"),
   ...
 )
 }
@@ -21,15 +22,18 @@
 \item{newdata}{either the path to a 16 kHz PCM16 or float32 WAV file (mono or stereo, stereo is averaged)
 or a numeric vector with mono audio samples in the range [-1, 1] at a sample rate of 16 kHz}
 
-\item{language}{the language of the audio, only used by the multilingual Cohere models. Either a 2-letter ISO code or 'auto' for automatic language detection. Defaults to 'auto'.}
+\item{language}{the language of the audio, only used by the multilingual Cohere and Whisper models. Either a 2-letter ISO code or 'auto' for automatic language detection. Defaults to 'auto'.}
 
 \item{mode}{either 'verbatim' (keeping fillers/repetitions) or 'clean'. Only used by the multilingual Cohere models. Defaults to 'verbatim'.}
 
 \item{chunk}{logical indicating to split long audio at pauses in chunks of at most \code{chunk_seconds} seconds. Defaults to \code{FALSE}.}
 
-\item{chunk_seconds}{the maximum number of seconds of each chunk if \code{chunk} is \code{TRUE}. Defaults to 0 meaning 20 seconds (30 seconds for Cohere models).}
+\item{chunk_seconds}{the maximum number of seconds of each chunk if \code{chunk} is \code{TRUE}. Defaults to 0 meaning 20 seconds (30 seconds for Cohere and Whisper models).}
 
 \item{threads}{the number of threads to use. Defaults to 1.}
+
+\item{task}{either 'transcribe' (text in the language of the audio) or 'translate' (translate the speech to English text). Only used by the Whisper models,
+English-only Whisper models can not translate. Defaults to 'transcribe'.}
 
 \item{...}{not used}
 }

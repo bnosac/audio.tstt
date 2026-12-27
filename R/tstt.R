@@ -1,6 +1,8 @@
 #' @title Automatic Speech Recognition using tstt
 #' @description Load a 'tstt' speech-to-text model.
 #' Models are files in the '.tstt' format, which can be downloaded with \code{\link{tstt_download_model}}.
+#' OpenAI Whisper models can be used as well, these need to be converted first to the '.tstt' format with the script tools/convert_whisper.py
+#' from \url{https://github.com/spelabs-ai/tstt}, pass the path to the converted file as \code{x}.
 #' @param x the path to a model in '.tstt' format, an object returned by \code{\link{tstt_download_model}} or a character string with
 #' the name of the model which can be passed on to \code{\link{tstt_download_model}}
 #' @param threads the number of threads to use. Defaults to 1.
@@ -58,11 +60,13 @@ print.tstt <- function(x, ...){
 #' @param object a \code{tstt} object as returned by \code{\link{tstt}}
 #' @param newdata either the path to a 16 kHz PCM16 or float32 WAV file (mono or stereo, stereo is averaged)
 #' or a numeric vector with mono audio samples in the range [-1, 1] at a sample rate of 16 kHz
-#' @param language the language of the audio, only used by the multilingual Cohere models. Either a 2-letter ISO code or 'auto' for automatic language detection. Defaults to 'auto'.
+#' @param language the language of the audio, only used by the multilingual Cohere and Whisper models. Either a 2-letter ISO code or 'auto' for automatic language detection. Defaults to 'auto'.
 #' @param mode either 'verbatim' (keeping fillers/repetitions) or 'clean'. Only used by the multilingual Cohere models. Defaults to 'verbatim'.
 #' @param chunk logical indicating to split long audio at pauses in chunks of at most \code{chunk_seconds} seconds. Defaults to \code{FALSE}.
-#' @param chunk_seconds the maximum number of seconds of each chunk if \code{chunk} is \code{TRUE}. Defaults to 0 meaning 20 seconds (30 seconds for Cohere models).
+#' @param chunk_seconds the maximum number of seconds of each chunk if \code{chunk} is \code{TRUE}. Defaults to 0 meaning 20 seconds (30 seconds for Cohere and Whisper models).
 #' @param threads the number of threads to use. Defaults to 1.
+#' @param task either 'transcribe' (text in the language of the audio) or 'translate' (translate the speech to English text). Only used by the Whisper models,
+#' English-only Whisper models can not translate. Defaults to 'transcribe'.
 #' @param ... not used
 #' @return an object of class \code{tstt_transcription} which is a list with elements
 #' \itemize{
@@ -107,19 +111,20 @@ print.tstt <- function(x, ...){
 #' trans
 #' file.remove(model$file)
 predict.tstt <- function(object, newdata, language = "auto", mode = c("verbatim", "clean"),
-                         chunk = FALSE, chunk_seconds = 0, threads = 1L, ...){
+                         chunk = FALSE, chunk_seconds = 0, threads = 1L, task = c("transcribe", "translate"), ...){
   stopifnot(inherits(object, "tstt"))
   mode  <- match.arg(mode)
+  task  <- match.arg(task)
   start <- Sys.time()
   if(is.character(newdata)){
     stopifnot(length(newdata) == 1, file.exists(newdata))
     out <- tstt_transcribe_file(object$model, path = path.expand(newdata),
-                                language = language, mode = mode,
+                                language = language, mode = mode, task = task,
                                 chunk = as.logical(chunk), chunk_seconds = as.numeric(chunk_seconds), threads = as.integer(threads))
     out$file <- newdata
   }else if(is.numeric(newdata)){
     out <- tstt_transcribe_samples(object$model, x = newdata,
-                                   language = language, mode = mode,
+                                   language = language, mode = mode, task = task,
                                    chunk = as.logical(chunk), chunk_seconds = as.numeric(chunk_seconds), threads = as.integer(threads))
   }else{
     stop("newdata should be the path to a 16 kHz WAV file or a numeric vector of 16 kHz audio samples")
@@ -148,7 +153,7 @@ print.tstt_transcription <- function(x, ...){
 #' Note that the models have their own license: CC-BY-4.0 for the NVIDIA models, Apache-2.0 for the Cohere model.
 #' @param x the name of the model
 #' @param model_dir a path where the model will be downloaded to. Defaults to the environment variable \code{TRANSCRIBE_MODEL_DIR} if it is set, otherwise to the current working directory
-#' @param version the release of tstt from which to download the model. Defaults to 'v0.3.0'
+#' @param version the release of tstt from which to download the model. Defaults to 'v0.4.0'
 #' @param overwrite logical indicating to overwrite the file if the file was already downloaded. Defaults to \code{FALSE}.
 #' @param ... not used
 #' @return A data.frame with 1 row and the following columns:
@@ -175,7 +180,7 @@ print.tstt_transcription <- function(x, ...){
 #' file.remove(path$file_model)
 tstt_download_model <- function(x = c("tiny", "accurate", "cohere_nano"),
                                 model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
-                                version = "v0.3.0",
+                                version = "v0.4.0",
                                 overwrite = FALSE,
                                 ...){
   x   <- match.arg(x)

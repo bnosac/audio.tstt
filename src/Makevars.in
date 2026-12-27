@@ -6,6 +6,7 @@
 ## configure checks the architecture and whether the compiler supports the instruction sets and sets
 ##  - @TSTT_DISPATCH@: -DTSTT_DISPATCH_X86, -DTSTT_DISPATCH_ARM64 or nothing
 ##  - @TSTT_KERNELS@: the kernel objects
+##  - @TSTT_LIBS@: -framework Accelerate on macOS arm64 or nothing
 ## The instruction set specific flags are only used to compile the kernel files below, these kernels
 ## are only called at runtime if the CPU supports the instructions (see the output of configure).
 ##
@@ -13,10 +14,10 @@
 ## the output of tstt on stdout/stderr to the R console
 ## (see src/r-cran-compatibility/r-cran-compatibility.cpp and src/rcpp_tstt.cpp)
 ####################################################################################
-PKG_CPPFLAGS = -I./tstt -DTSTT_COHERE @TSTT_DISPATCH@
+PKG_CPPFLAGS = -I./tstt -DTSTT_COHERE -DTSTT_WHISPER @TSTT_DISPATCH@
 PKG_CFLAGS = -pthread -include ./r-cran-compatibility/r-cran-compatibility.h
-PKG_LIBS = -pthread -lm
-TSTT_KCC = $(CC) $(CPPFLAGS) -I./tstt $(CPICFLAGS) $(CFLAGS) -std=c99
+PKG_LIBS = -pthread -lm @TSTT_LIBS@
+TSTT_KCC = $(CC) $(CPPFLAGS) -I./tstt -DTSTT_WHISPER $(CPICFLAGS) $(CFLAGS) -std=c99
 
 OBJECTS = tstt/frontend.o tstt/model.o tstt/wav.o tstt/dispatch.o tstt/threads.o \
     @TSTT_KERNELS@ \
@@ -39,6 +40,9 @@ tstt/kernels_avx2.o: tstt/kernels.c
 tstt/kernels_vnni.o: tstt/kernels_x86_vnni.c
 	@echo "tstt kernels: compiling tstt/kernels_x86_vnni.c for AVX-VNNI, only used on CPUs with AVX-VNNI"
 	@$(TSTT_KCC) -mavx2 -mfma -mavxvnni -DTSTT_KNAME=tstt_kernels_vnni -c tstt/kernels_x86_vnni.c -o $@
+tstt/kernels_avx512.o: tstt/kernels_x86_avx512.c
+	@echo "tstt kernels: compiling tstt/kernels_x86_avx512.c for AVX-512/VNNI, only used on CPUs with AVX-512/VNNI"
+	@$(TSTT_KCC) -mavx2 -mfma -mavx512f -mavx512dq -mavx512bw -mavx512vl -mavx512vnni -DTSTT_KNAME=tstt_kernels_avx512 -c tstt/kernels_x86_avx512.c -o $@
 ## arm64 kernels
 tstt/kernels_neon.o: tstt/kernels.c
 	@echo "tstt kernels: compiling tstt/kernels.c for ARMv8.0 NEON"

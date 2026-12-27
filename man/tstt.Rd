@@ -23,6 +23,8 @@ an object of class \code{tstt} which is a list with elements file, model (an ext
 \description{
 Load a 'tstt' speech-to-text model.
 Models are files in the '.tstt' format, which can be downloaded with \code{\link{tstt_download_model}}.
+OpenAI Whisper models can be used as well, these need to be converted first to the '.tstt' format with the script tools/convert_whisper.py
+from \url{https://github.com/spelabs-ai/tstt}, pass the path to the converted file as \code{x}.
 }
 \examples{
 ## Load a model by name, it is downloaded if it is not in model_dir yet
