@@ -65,8 +65,10 @@ except for whisper-large-v3-turbo which has the MIT license.
 model <- tstt_download_model("tiny", model_dir = tempdir())
 model
 
+\dontshow{
 ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
 if(file.exists(model$file_model)) file.remove(model$file_model)
+}
 
 \dontrun{
 ## All available models

@@ -50,16 +50,12 @@ an object of class \code{tstt_transcription} which is a list with elements
 Automatic Speech Recognition using a tstt model on 16 kHz WAV files
 }
 \examples{
+## Make sure you have an audio file
 audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
 
-## Toy model with random weights, its transcriptions are meaningless
-path  <- system.file(package = "audio.tstt", "tinytest", "tinywhisper.q8.tstt")
-model <- tstt(path)
-trans <- predict(model, newdata = audio, language = "en")
-trans$duration
-trans$timing$duration
-
-## Download a real model
+##
+## Download a model - see ?tstt_download_model
+##
 model <- tstt_download_model("tiny")
 \dontshow{if(!model$download_failed)\{}
 model <- tstt(model)
@@ -82,8 +78,10 @@ samples <- samples / 32768
 trans   <- predict(model, newdata = samples)
 trans
 
+\dontshow{
 ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
 if(file.exists(model$file)) file.remove(model$file)
+}
 \dontshow{\}}
 
 \donttest{
@@ -94,8 +92,10 @@ model <- tstt(model, threads = 1)
 audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
 trans <- predict(model, newdata = audio, language = "nl", threads = 1)
 trans
+\dontshow{
 ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
 if(file.exists(model$file)) file.remove(model$file)
+}
 \dontshow{\}}
 
 ## Transcribe with an OpenAI Whisper model (77MB)
@@ -117,9 +117,20 @@ trans
 ## Translate the Dutch speech to English text
 trans <- predict(model, newdata = audio, language = "nl", type = "translate")
 trans
+\dontshow{
 ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
 if(file.exists(model$file)) file.remove(model$file)
+}
 \dontshow{\}}
+
+##
+## Toy model with random weights, its transcriptions are meaningless
+##
+path  <- system.file(package = "audio.tstt", "tinytest", "tinywhisper.q8.tstt")
+model <- tstt(path)
+trans <- predict(model, newdata = audio, language = "en")
+trans$duration
+trans$timing$duration
 }
 }
 \seealso{
