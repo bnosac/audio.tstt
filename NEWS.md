@@ -6,7 +6,12 @@
 - tstt_download_model now downloads from folder 0.5.0 at https://huggingface.co/bnosac/audio.tstt. The other models are the same files as in folder 0.4.0
 - inst/convert: added convert.py (NVIDIA NeMo models) and tstt_io.py, which all conversion scripts now need
 - Unit tests of Parakeet TDT 0.6B: on a tiny model with random weights (inst/tinytest/tinyparakeet.q8.tstt) which need no download and on the real models
-- Unit tests use at most 2 threads and the smaller Whisper models and the Parakeet TDT 0.6B models are also tested when not at home
+- Examples and unit tests no longer need internet, as required by CRAN
+  - Examples use a toy model which is part of the package and pretrained models, the latter only if the model could be downloaded
+  - Unit tests which download models are only run at home or if the environment variable TINYTEST_CI is set to 'yes', which is the case on GitHub Actions
+  - tstt_download_model reports a failed download if the downloaded file is not a tstt model (e.g. the login page of a proxy)
+- The default model of function tstt is now 'cohere_nano' (multilingual, 446MB) instead of 'tiny'
+- Unit tests use at most 2 threads
 - Fix the installation on WebAssembly (webR): tstt is compiled there without threads, argument `threads` has no effect
 
 ## CHANGES IN audio.tstt VERSION 0.4.0

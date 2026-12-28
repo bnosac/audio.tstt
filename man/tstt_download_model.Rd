@@ -62,17 +62,32 @@ Note that the models have their own license: CC-BY-4.0 for the NVIDIA models, Ap
 except for whisper-large-v3-turbo which has the MIT license.
 }
 \examples{
-path <- tstt_download_model("tiny", model_dir = tempdir())
-path
-path$file_model
-file.exists(path$file_model)
+model <- tstt_download_model("tiny")
+model
 
-## The model is not downloaded again if it already exists, unless overwrite = TRUE
-path <- tstt_download_model("tiny", model_dir = tempdir())
-path <- tstt_download_model("tiny", model_dir = tempdir(), overwrite = TRUE)
+## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+if(file.exists(model$file_model)) file.remove(model$file_model)
 
-## Clean up
-file.remove(path$file_model)
+\dontrun{
+## All available models
+model <- tstt_download_model("tiny")
+model <- tstt_download_model("accurate")
+model <- tstt_download_model("parakeet-tdt-0.6b-v2")
+model <- tstt_download_model("parakeet-tdt-0.6b-v3")
+model <- tstt_download_model("cohere_nano")
+model <- tstt_download_model("whisper-tiny")
+model <- tstt_download_model("whisper-tiny.en")
+model <- tstt_download_model("whisper-base")
+model <- tstt_download_model("whisper-base.en")
+model <- tstt_download_model("whisper-small")
+model <- tstt_download_model("whisper-small.en")
+model <- tstt_download_model("whisper-medium")
+model <- tstt_download_model("whisper-medium.en")
+model <- tstt_download_model("whisper-large-v1")
+model <- tstt_download_model("whisper-large-v2")
+model <- tstt_download_model("whisper-large-v3")
+model <- tstt_download_model("whisper-large-v3-turbo")
+}
 }
 \seealso{
 \code{\link{tstt}}

@@ -236,7 +236,21 @@ trans <- predict(model, newdata = "output.wav")
 
 ## Related R packages
 
+Speech-to-text
+
 - [audio.whisper](https://github.com/bnosac/audio.whisper): speech-to-text with OpenAI's Whisper models (whisper.cpp), which can also translate to English and give timestamps for each segment
+- [audio.cohere](https://github.com/bnosac/audio.cohere): speech-to-text with the Cohere Transcribe 2 models, optionally with word timestamps
+- [audio.transcribe](https://github.com/bnosac/audio.transcribe): speech-to-text with transcribe.cpp, which runs many model families in GGUF format (Whisper, Parakeet, Canary, Cohere Transcribe, Voxtral, ...) on CPU or GPU
+
+Voice activity detection: find the parts of the audio where someone speaks
+
+- [audio.vadsilero](https://github.com/bnosac/audio.vadsilero): with the Silero model
+- [audio.vadwebrtc](https://github.com/bnosac/audio.vadwebrtc): with the Gaussian Mixture Model of the webrtc toolkit
+
+Convert, play and record audio
+
+- [audio.opus](https://github.com/bnosac/audio.opus): encode, inspect and decode audio in the Opus format and convert it to WAV
+- [wavesurfer](https://github.com/bnosac/wavesurfer): interactive audio player, visualizer and recorder for Shiny and R Markdown
 
 ## Licenses
 

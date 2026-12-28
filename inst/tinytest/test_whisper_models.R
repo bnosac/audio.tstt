@@ -1,3 +1,7 @@
+## These tests download models: run them only at home or on our own continuous integration, not on CRAN
+if(!at_home() && !identical(Sys.getenv("TINYTEST_CI"), "yes")){
+  exit_file("Only run at home or if environment variable TINYTEST_CI is 'yes' as this downloads models (0.8GB)")
+}
 library(audio.tstt)
 ## Models which are already in TRANSCRIBE_MODEL_DIR are used, otherwise they are downloaded
 model_dir <- Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = tempdir())

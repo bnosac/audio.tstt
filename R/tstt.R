@@ -4,7 +4,7 @@
 #' Other OpenAI Whisper and NVIDIA NeMo models can be converted from Hugging Face to the '.tstt' format with the
 #' Python scripts in \code{system.file(package = "audio.tstt", "convert")}, pass the path to the converted file as \code{x}.
 #' @param x the path to a model in '.tstt' format, an object returned by \code{\link{tstt_download_model}} or a character string with
-#' the name of the model which can be passed on to \code{\link{tstt_download_model}}
+#' the name of the model which can be passed on to \code{\link{tstt_download_model}}. Defaults to 'cohere_nano'.
 #' @param threads the number of threads to use. Defaults to 1.
 #' @param flags integer with expert load flags of tstt (bitmask of the TSTT_FLAG_* values in tstt.h). Defaults to 0, which is the recommended setting.
 #' E.g. use \code{flags = 1024L} (TSTT_FLAG_NO_STYLE_GUARD) to turn off the punctuation guard of the Cohere models and get the plain greedy output of the model.
@@ -13,28 +13,36 @@
 #' @export
 #' @seealso \code{\link{predict.tstt}}, \code{\link{tstt_download_model}}
 #' @examples
-#' ## Load a model by name, it is downloaded if it is not in model_dir yet
-#' model <- tstt("tiny", model_dir = tempdir())
+#' ## Load a model from the path of the file
+#' ## This is a toy model with random weights, its transcriptions are meaningless
+#' path  <- system.file(package = "audio.tstt", "tinytest", "tinywhisper.q8.tstt")
+#' model <- tstt(path, threads = 1)
 #' model
 #' model$info
 #'
-#' ## Load a model downloaded with tstt_download_model
-#' path  <- tstt_download_model("tiny", model_dir = tempdir())
-#' model <- tstt(path, threads = 1)
+#' ## Download a model and load it
+#' model <- tstt_download_model("tiny")
+#' \dontshow{if(!model$download_failed)\{}
+#' model <- tstt(model, threads = 1)
 #' model
 #'
-#' ## Load a model from the path of the file
-#' model <- tstt(path$file_model)
+#' ## Load a model by name, it is only downloaded if it is not in model_dir yet
+#' model <- tstt("tiny")
 #' model
 #'
-#' ## Clean up
-#' file.remove(path$file_model)
+#' ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+#' if(file.exists(model$file)) file.remove(model$file)
+#' \dontshow{\}}
 #'
-#' ## Load an OpenAI Whisper model
-#' model <- tstt("whisper-tiny", model_dir = tempdir())
+#' ## Load an OpenAI Whisper model (41MB)
+#' model <- tstt_download_model("whisper-tiny")
+#' \dontshow{if(!model$download_failed)\{}
+#' model <- tstt(model)
 #' model
-#' file.remove(model$file)
-tstt <- function(x = "tiny", threads = 1L, flags = 0L, ...){
+#' ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+#' if(file.exists(model$file)) file.remove(model$file)
+#' \dontshow{\}}
+tstt <- function(x = "cohere_nano", threads = 1L, flags = 0L, ...){
   if(inherits(x, "tstt_download")){
     x <- x$file_model
   }
@@ -83,15 +91,24 @@ print.tstt <- function(x, ...){
 #' @export
 #' @seealso \code{\link{tstt}}
 #' @examples
-#' model <- tstt("tiny", model_dir = tempdir())
 #' audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
+#'
+#' ## Toy model with random weights, its transcriptions are meaningless
+#' path  <- system.file(package = "audio.tstt", "tinytest", "tinywhisper.q8.tstt")
+#' model <- tstt(path)
+#' trans <- predict(model, newdata = audio, language = "en")
+#' trans$duration
+#' trans$timing$duration
+#'
+#' ## Download a real model
+#' model <- tstt_download_model("tiny")
+#' \dontshow{if(!model$download_failed)\{}
+#' model <- tstt(model)
 #'
 #' ## Transcribe a 16 kHz WAV file
 #' trans <- predict(model, newdata = audio)
 #' trans
 #' trans$text
-#' trans$duration
-#' trans$timing$duration
 #'
 #' ## Split the audio at pauses in chunks of at most 5 seconds
 #' trans <- predict(model, newdata = audio, chunk = TRUE, chunk_seconds = 5)
@@ -106,18 +123,26 @@ print.tstt <- function(x, ...){
 #' trans   <- predict(model, newdata = samples)
 #' trans
 #'
-#' ## Clean up
-#' file.remove(model$file)
+#' ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+#' if(file.exists(model$file)) file.remove(model$file)
+#' \dontshow{\}}
 #'
+#' \donttest{
 #' ## Transcribe Dutch audio with the multilingual Cohere model (446MB)
-#' model <- tstt("cohere_nano", threads = 1, model_dir = tempdir())
+#' model <- tstt_download_model("cohere_nano")
+#' \dontshow{if(!model$download_failed)\{}
+#' model <- tstt(model, threads = 1)
 #' audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
 #' trans <- predict(model, newdata = audio, language = "nl", threads = 1)
 #' trans
-#' file.remove(model$file)
+#' ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+#' if(file.exists(model$file)) file.remove(model$file)
+#' \dontshow{\}}
 #'
 #' ## Transcribe with an OpenAI Whisper model (77MB)
-#' model <- tstt("whisper-base", threads = 1, model_dir = tempdir())
+#' model <- tstt_download_model("whisper-base")
+#' \dontshow{if(!model$download_failed)\{}
+#' model <- tstt(model, threads = 1)
 #' audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
 #' trans <- predict(model, newdata = audio, language = "en")
 #' trans
@@ -133,7 +158,10 @@ print.tstt <- function(x, ...){
 #' ## Translate the Dutch speech to English text
 #' trans <- predict(model, newdata = audio, language = "nl", type = "translate")
 #' trans
-#' file.remove(model$file)
+#' ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+#' if(file.exists(model$file)) file.remove(model$file)
+#' \dontshow{\}}
+#' }
 predict.tstt <- function(object, newdata, language = "auto", mode = c("verbatim", "clean"),
                          chunk = FALSE, chunk_seconds = 0, threads = 1L, type = c("transcribe", "translate"), ...){
   stopifnot(inherits(object, "tstt"))
@@ -206,17 +234,32 @@ print.tstt_transcription <- function(x, ...){
 #' @export
 #' @seealso \code{\link{tstt}}
 #' @examples
-#' path <- tstt_download_model("tiny", model_dir = tempdir())
-#' path
-#' path$file_model
-#' file.exists(path$file_model)
+#' model <- tstt_download_model("tiny")
+#' model
+#' 
+#' ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+#' if(file.exists(model$file_model)) file.remove(model$file_model)
 #'
-#' ## The model is not downloaded again if it already exists, unless overwrite = TRUE
-#' path <- tstt_download_model("tiny", model_dir = tempdir())
-#' path <- tstt_download_model("tiny", model_dir = tempdir(), overwrite = TRUE)
-#'
-#' ## Clean up
-#' file.remove(path$file_model)
+#' \dontrun{
+#' ## All available models
+#' model <- tstt_download_model("tiny")
+#' model <- tstt_download_model("accurate")
+#' model <- tstt_download_model("parakeet-tdt-0.6b-v2")
+#' model <- tstt_download_model("parakeet-tdt-0.6b-v3")
+#' model <- tstt_download_model("cohere_nano")
+#' model <- tstt_download_model("whisper-tiny")
+#' model <- tstt_download_model("whisper-tiny.en")
+#' model <- tstt_download_model("whisper-base")
+#' model <- tstt_download_model("whisper-base.en")
+#' model <- tstt_download_model("whisper-small")
+#' model <- tstt_download_model("whisper-small.en")
+#' model <- tstt_download_model("whisper-medium")
+#' model <- tstt_download_model("whisper-medium.en")
+#' model <- tstt_download_model("whisper-large-v1")
+#' model <- tstt_download_model("whisper-large-v2")
+#' model <- tstt_download_model("whisper-large-v3")
+#' model <- tstt_download_model("whisper-large-v3-turbo")
+#' }
 tstt_download_model <- function(x = c("tiny", "accurate", "parakeet-tdt-0.6b-v2", "parakeet-tdt-0.6b-v3", "cohere_nano",
                                   "whisper-tiny", "whisper-tiny.en", "whisper-base", "whisper-base.en",
                                   "whisper-small", "whisper-small.en", "whisper-medium", "whisper-medium.en",
@@ -247,6 +290,9 @@ tstt_download_model <- function(x = c("tiny", "accurate", "parakeet-tdt-0.6b-v2"
     }else if(inherits(dl, "integer") && dl != 0){
       download_failed  <- TRUE
       download_message <- "Download failed. Please check internet connectivity"
+    }else if(!is_tstt_file(to)){
+      download_failed  <- TRUE
+      download_message <- "Download failed. The downloaded file is not a tstt model, please check internet connectivity"
     }
     if(download_failed){
       if(file.exists(to)) file.remove(to)
@@ -264,4 +310,9 @@ tstt_download_model <- function(x = c("tiny", "accurate", "parakeet-tdt-0.6b-v2"
                     stringsAsFactors = FALSE)
   class(out) <- c("tstt_download", "data.frame")
   out
+}
+
+## Models in '.tstt' format start with the 4 characters TSTT
+is_tstt_file <- function(path){
+  file.exists(path) && identical(readBin(path, what = "raw", n = 4L), charToRaw("TSTT"))
 }

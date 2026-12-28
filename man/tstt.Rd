@@ -4,11 +4,11 @@
 \alias{tstt}
 \title{Automatic Speech Recognition using tstt}
 \usage{
-tstt(x = "tiny", threads = 1L, flags = 0L, ...)
+tstt(x = "cohere_nano", threads = 1L, flags = 0L, ...)
 }
 \arguments{
 \item{x}{the path to a model in '.tstt' format, an object returned by \code{\link{tstt_download_model}} or a character string with
-the name of the model which can be passed on to \code{\link{tstt_download_model}}}
+the name of the model which can be passed on to \code{\link{tstt_download_model}}. Defaults to 'cohere_nano'.}
 
 \item{threads}{the number of threads to use. Defaults to 1.}
 
@@ -27,27 +27,35 @@ Other OpenAI Whisper and NVIDIA NeMo models can be converted from Hugging Face t
 Python scripts in \code{system.file(package = "audio.tstt", "convert")}, pass the path to the converted file as \code{x}.
 }
 \examples{
-## Load a model by name, it is downloaded if it is not in model_dir yet
-model <- tstt("tiny", model_dir = tempdir())
+## Load a model from the path of the file
+## This is a toy model with random weights, its transcriptions are meaningless
+path  <- system.file(package = "audio.tstt", "tinytest", "tinywhisper.q8.tstt")
+model <- tstt(path, threads = 1)
 model
 model$info
 
-## Load a model downloaded with tstt_download_model
-path  <- tstt_download_model("tiny", model_dir = tempdir())
-model <- tstt(path, threads = 1)
+## Download a model and load it
+model <- tstt_download_model("tiny")
+\dontshow{if(!model$download_failed)\{}
+model <- tstt(model, threads = 1)
 model
 
-## Load a model from the path of the file
-model <- tstt(path$file_model)
+## Load a model by name, it is only downloaded if it is not in model_dir yet
+model <- tstt("tiny")
 model
 
-## Clean up
-file.remove(path$file_model)
+## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+if(file.exists(model$file)) file.remove(model$file)
+\dontshow{\}}
 
-## Load an OpenAI Whisper model
-model <- tstt("whisper-tiny", model_dir = tempdir())
+## Load an OpenAI Whisper model (41MB)
+model <- tstt_download_model("whisper-tiny")
+\dontshow{if(!model$download_failed)\{}
+model <- tstt(model)
 model
-file.remove(model$file)
+## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+if(file.exists(model$file)) file.remove(model$file)
+\dontshow{\}}
 }
 \seealso{
 \code{\link{predict.tstt}}, \code{\link{tstt_download_model}}
