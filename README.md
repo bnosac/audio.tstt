@@ -16,6 +16,10 @@ This repository contains an R package which is an Rcpp wrapper around the tstt l
 
 ## Installation
 
+```r
+install.packages("audio.tstt")
+```
+
 For the *development* version of this package:
 
 ```r
