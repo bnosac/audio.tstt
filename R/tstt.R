@@ -234,7 +234,7 @@ print.tstt_transcription <- function(x, ...){
 #' @export
 #' @seealso \code{\link{tstt}}
 #' @examples
-#' model <- tstt_download_model("tiny")
+#' model <- tstt_download_model("tiny", model_dir = tempdir())
 #' model
 #' 
 #' ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it

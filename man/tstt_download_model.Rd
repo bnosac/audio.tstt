@@ -62,7 +62,7 @@ Note that the models have their own license: CC-BY-4.0 for the NVIDIA models, Ap
 except for whisper-large-v3-turbo which has the MIT license.
 }
 \examples{
-model <- tstt_download_model("tiny")
+model <- tstt_download_model("tiny", model_dir = tempdir())
 model
 
 ## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
