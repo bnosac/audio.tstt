@@ -50,15 +50,20 @@ an object of class \code{tstt_transcription} which is a list with elements
 Automatic Speech Recognition using a tstt model on 16 kHz WAV files
 }
 \examples{
-model <- tstt("tiny", model_dir = tempdir())
+## Make sure you have an audio file
 audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
+
+##
+## Download a model - see ?tstt_download_model
+##
+model <- tstt_download_model("tiny")
+\dontshow{if(!model$download_failed)\{}
+model <- tstt(model)
 
 ## Transcribe a 16 kHz WAV file
 trans <- predict(model, newdata = audio)
 trans
 trans$text
-trans$duration
-trans$timing$duration
 
 ## Split the audio at pauses in chunks of at most 5 seconds
 trans <- predict(model, newdata = audio, chunk = TRUE, chunk_seconds = 5)
@@ -73,18 +78,30 @@ samples <- samples / 32768
 trans   <- predict(model, newdata = samples)
 trans
 
-## Clean up
-file.remove(model$file)
+\dontshow{
+## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+if(file.exists(model$file)) file.remove(model$file)
+}
+\dontshow{\}}
 
+\donttest{
 ## Transcribe Dutch audio with the multilingual Cohere model (446MB)
-model <- tstt("cohere_nano", threads = 1, model_dir = tempdir())
+model <- tstt_download_model("cohere_nano")
+\dontshow{if(!model$download_failed)\{}
+model <- tstt(model, threads = 1)
 audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
 trans <- predict(model, newdata = audio, language = "nl", threads = 1)
 trans
-file.remove(model$file)
+\dontshow{
+## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+if(file.exists(model$file)) file.remove(model$file)
+}
+\dontshow{\}}
 
 ## Transcribe with an OpenAI Whisper model (77MB)
-model <- tstt("whisper-base", threads = 1, model_dir = tempdir())
+model <- tstt_download_model("whisper-base")
+\dontshow{if(!model$download_failed)\{}
+model <- tstt(model, threads = 1)
 audio <- system.file(package = "audio.tstt", "samples", "jfk.wav")
 trans <- predict(model, newdata = audio, language = "en")
 trans
@@ -100,7 +117,21 @@ trans
 ## Translate the Dutch speech to English text
 trans <- predict(model, newdata = audio, language = "nl", type = "translate")
 trans
-file.remove(model$file)
+\dontshow{
+## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+if(file.exists(model$file)) file.remove(model$file)
+}
+\dontshow{\}}
+
+##
+## Toy model with random weights, its transcriptions are meaningless
+##
+path  <- system.file(package = "audio.tstt", "tinytest", "tinywhisper.q8.tstt")
+model <- tstt(path)
+trans <- predict(model, newdata = audio, language = "en")
+trans$duration
+trans$timing$duration
+}
 }
 \seealso{
 \code{\link{tstt}}

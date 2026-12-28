@@ -4,11 +4,11 @@
 \alias{tstt}
 \title{Automatic Speech Recognition using tstt}
 \usage{
-tstt(x = "tiny", threads = 1L, flags = 0L, ...)
+tstt(x = "cohere_nano", threads = 1L, flags = 0L, ...)
 }
 \arguments{
 \item{x}{the path to a model in '.tstt' format, an object returned by \code{\link{tstt_download_model}} or a character string with
-the name of the model which can be passed on to \code{\link{tstt_download_model}}}
+the name of the model which can be passed on to \code{\link{tstt_download_model}}. Defaults to 'cohere_nano'.}
 
 \item{threads}{the number of threads to use. Defaults to 1.}
 
@@ -23,31 +23,68 @@ an object of class \code{tstt} which is a list with elements file, model (an ext
 \description{
 Load a 'tstt' speech-to-text model.
 Models are files in the '.tstt' format, which can be downloaded with \code{\link{tstt_download_model}}.
-Other OpenAI Whisper and NVIDIA NeMo models can be converted from Hugging Face to the '.tstt' format with the
+Other OpenAI Whisper and NVIDIA NeMo models can be converted to the '.tstt' format with the
 Python scripts in \code{system.file(package = "audio.tstt", "convert")}, pass the path to the converted file as \code{x}.
 }
 \examples{
-## Load a model by name, it is downloaded if it is not in model_dir yet
-model <- tstt("tiny", model_dir = tempdir())
-model
-model$info
+## Make sure you have an audio file
+audio <- system.file(package = "audio.tstt", "samples", "fleurs-nl.wav")
 
-## Load a model downloaded with tstt_download_model
-path  <- tstt_download_model("tiny", model_dir = tempdir())
+\dontrun{
+
+##
+## Load a model by name, it is only downloaded if it is not in model_dir yet
+##
+model <- tstt_download_model("cohere_nano")
+trans <- predict(model, newdata = audio, language = "nl", threads = 1)
+trans
+
+## Or another model
+model <- tstt_download_model("parakeet-tdt-0.6b-v3")
+trans <- predict(model, newdata = audio, language = "nl", threads = 1)
+trans
+
+model <- tstt_download_model("tiny")
+model <- tstt_download_model("accurate")
+model <- tstt_download_model("whisper-large-v3-turbo")
+}
+
+##
+## Load a model from the path of the file
+## This is a toy model with random weights, its transcriptions are meaningless
+path  <- system.file(package = "audio.tstt", "tinytest", "tinywhisper.q8.tstt")
 model <- tstt(path, threads = 1)
 model
+model$info
+trans <- predict(model, newdata = audio)
 
-## Load a model from the path of the file
-model <- tstt(path$file_model)
+
+##
+## Download a model and load it
+##
+
+## Tiny English model 
+model <- tstt_download_model("tiny")
 model
-
-## Clean up
-file.remove(path$file_model)
-
-## Load an OpenAI Whisper model
-model <- tstt("whisper-tiny", model_dir = tempdir())
+\dontshow{if(!model$download_failed)\{}
+model <- tstt(model, threads = 1)
 model
-file.remove(model$file)
+\dontshow{\}}
+\dontshow{
+## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+if(file.exists(model$file)) file.remove(model$file)
+}
+## Load an OpenAI Whisper model (41MB)
+model <- tstt_download_model("whisper-tiny")
+model
+\dontshow{if(!model$download_failed)\{}
+model <- tstt(model)
+model
+\dontshow{
+## cleanup for CRAN only - you probably want to keep your model if you have downloaded it
+if(file.exists(model$file)) file.remove(model$file)
+}
+\dontshow{\}}
 }
 \seealso{
 \code{\link{predict.tstt}}, \code{\link{tstt_download_model}}
