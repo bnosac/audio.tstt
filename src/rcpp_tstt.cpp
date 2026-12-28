@@ -110,3 +110,9 @@ Rcpp::List tstt_transcribe_samples(SEXP model, Rcpp::NumericVector x,
     std::vector<float> audio(x.begin(), x.end());
     return tstt_run(m, audio, language, mode, type, chunk, chunk_seconds, threads);
 }
+
+/* Only allow calls to the registered routines by symbol, not by character string. Called from R_init_audio_tstt in RcppExports.cpp */
+// [[Rcpp::init]]
+void audio_tstt_force_symbols(DllInfo *dll) {
+    R_forceSymbols(dll, TRUE);
+}

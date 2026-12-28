@@ -2,18 +2,18 @@
 # Generator token: 10BE3573-1514-4C36-9D1C-5A225CD40393
 
 tstt_load_model <- function(path, flags = 0L, threads = 1L) {
-    .Call('_audio_tstt_tstt_load_model', PACKAGE = 'audio.tstt', path, flags, threads)
+    .Call(`_audio_tstt_tstt_load_model`, path, flags, threads)
 }
 
 tstt_model_info <- function(model) {
-    .Call('_audio_tstt_tstt_model_info', PACKAGE = 'audio.tstt', model)
+    .Call(`_audio_tstt_tstt_model_info`, model)
 }
 
 tstt_transcribe_file <- function(model, path, language = "auto", mode = "verbatim", type = "transcribe", chunk = FALSE, chunk_seconds = 0, threads = 1L) {
-    .Call('_audio_tstt_tstt_transcribe_file', PACKAGE = 'audio.tstt', model, path, language, mode, type, chunk, chunk_seconds, threads)
+    .Call(`_audio_tstt_tstt_transcribe_file`, model, path, language, mode, type, chunk, chunk_seconds, threads)
 }
 
 tstt_transcribe_samples <- function(model, x, language = "auto", mode = "verbatim", type = "transcribe", chunk = FALSE, chunk_seconds = 0, threads = 1L) {
-    .Call('_audio_tstt_tstt_transcribe_samples', PACKAGE = 'audio.tstt', model, x, language, mode, type, chunk, chunk_seconds, threads)
+    .Call(`_audio_tstt_tstt_transcribe_samples`, model, x, language, mode, type, chunk, chunk_seconds, threads)
 }
 

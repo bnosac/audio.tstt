@@ -11,6 +11,7 @@
   - Unit tests which download models are only run at home or if the environment variable TINYTEST_CI is set to 'yes', which is the case on GitHub Actions
   - tstt_download_model reports a failed download if the downloaded file is not a tstt model (e.g. the login page of a proxy)
 - The default model of function tstt is now 'cohere_nano' (multilingual, 446MB) instead of 'tiny'
+- Native routines are registered and called as symbols only (R_forceSymbols), as requested by R CMD check
 - Unit tests use at most 2 threads
 - Fix the installation on WebAssembly (webR): tstt is compiled there without threads, argument `threads` has no effect
 
