@@ -10,6 +10,7 @@ This repository contains an R package which is an Rcpp wrapper around the tstt l
 - :globe_with_meridians: English models from NVIDIA NeMo (Conformer-CTC and FastConformer TDT/CTC), **Parakeet TDT 0.6B** (v2 English, v3 25 European languages), plus the multilingual **Cohere Transcribe 2** model (14 languages) and **OpenAI Whisper** models (99 languages)
 - :zap: Fast on a normal CPU: tstt checks your CPU when it loads and uses its fastest instructions (AVX2, AVX-VNNI, AVX-512, NEON, ARMv8.2 dotprod/fp16)
 - :package: No system dependencies: tstt is plain C99 and is compiled with the package
+- :balance_scale: MIT licensed (the models have their own license, see [Models](#models))
 
 <br clear="left"/>
 
