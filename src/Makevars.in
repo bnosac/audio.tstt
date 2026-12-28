@@ -6,6 +6,8 @@
 ## configure checks the architecture and whether the compiler supports the instruction sets and sets
 ##  - @TSTT_DISPATCH@: -DTSTT_DISPATCH_X86, -DTSTT_DISPATCH_ARM64 or nothing
 ##  - @TSTT_KERNELS@: the kernel objects
+##  - @TSTT_PTHREAD@: -pthread or nothing on WebAssembly
+##  - @TSTT_THREADS@: -DTSTT_NO_THREADS on WebAssembly or nothing
 ##  - @TSTT_LIBS@: -framework Accelerate on macOS arm64 or nothing
 ## The instruction set specific flags are only used to compile the kernel files below, these kernels
 ## are only called at runtime if the CPU supports the instructions (see the output of configure).
@@ -14,9 +16,9 @@
 ## the output of tstt on stdout/stderr to the R console
 ## (see src/r-cran-compatibility/r-cran-compatibility.cpp and src/rcpp_tstt.cpp)
 ####################################################################################
-PKG_CPPFLAGS = -I./tstt -DTSTT_COHERE -DTSTT_WHISPER @TSTT_DISPATCH@
-PKG_CFLAGS = -pthread -include ./r-cran-compatibility/r-cran-compatibility.h
-PKG_LIBS = -pthread -lm @TSTT_LIBS@
+PKG_CPPFLAGS = -I./tstt -DTSTT_COHERE -DTSTT_WHISPER @TSTT_DISPATCH@ @TSTT_THREADS@
+PKG_CFLAGS = @TSTT_PTHREAD@ -include ./r-cran-compatibility/r-cran-compatibility.h
+PKG_LIBS = @TSTT_PTHREAD@ -lm @TSTT_LIBS@
 TSTT_KCC = $(CC) $(CPPFLAGS) -I./tstt -DTSTT_WHISPER $(CPICFLAGS) $(CFLAGS) -std=c99
 
 OBJECTS = tstt/frontend.o tstt/model.o tstt/wav.o tstt/dispatch.o tstt/threads.o \

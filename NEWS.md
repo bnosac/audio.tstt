@@ -7,6 +7,7 @@
 - inst/convert: added convert.py (NVIDIA NeMo models) and tstt_io.py, which all conversion scripts now need
 - Unit tests of Parakeet TDT 0.6B: on a tiny model with random weights (inst/tinytest/tinyparakeet.q8.tstt) which need no download and on the real models
 - Unit tests use at most 2 threads and the smaller Whisper models and the Parakeet TDT 0.6B models are also tested when not at home
+- Fix the installation on WebAssembly (webR): tstt is compiled there without threads, argument `threads` has no effect
 
 ## CHANGES IN audio.tstt VERSION 0.4.0
 
