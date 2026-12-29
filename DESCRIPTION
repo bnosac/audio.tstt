@@ -1,6 +1,6 @@
 Package: audio.tstt
 Type: Package
-Title: Transcribe Audio Files using the 'tstt' Speech-to-Text Engine
+Title: Transcribe Audio Files using the 'tstt' Tiny Speech-to-Text Engine
 Version: 0.5.0
 Maintainer: Jan Wijffels <jwijffels@bnosac.be>
 Authors@R: c(
