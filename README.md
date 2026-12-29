@@ -1,4 +1,4 @@
-# audio.tstt
+# audio.tstt <img src="tools/sticker-audio-tstt.png" align="right" height="139" alt="audio.tstt sticker"/>
 
 **Offline speech-to-text in R**, using [tstt](https://github.com/spelabs-ai/tstt).
 
